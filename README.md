@@ -1,36 +1,196 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# نظام مرتبات المصنع
 
-## Getting Started
+حضور ومرتبات وحساب جاري لـ20 عامل. Next.js 16 + Supabase + Vercel.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## المبدأ الأساسي: الحساب الجاري
+
+**مفيش جدول اسمه `advances`.** كل عامل ليه دفتر حساب، وكل حركة مالية سطر
+بإشارة في `ledger_entries`. الرصيد = مجموع الحركات غير الملغية.
+
+- **رصيد موجب** → المصنع مدين للعامل (سايب فلوسه في المصنع)
+- **رصيد سالب** → العامل مدين للمصنع (سلفة لسه متسددتش)
+
+التلات حالات بتتغطى بالموديل ده من غير أي كود خاص لأي واحدة فيهم:
+
+| الحالة | إزاي بتتغطى |
+|---|---|
+| سلفة حقيقية | `cash_out` قبل ما المرتب يتقيد → رصيد سالب → يتسدد تلقائي لما `salary_earned` يتقيد |
+| العامل يسيب فلوسه | `salary_earned` 10,000 + `cash_out` 5,000 → رصيد +5,000 |
+| صرف مبكر (المصنع مفهوش كاش) | `cash_out` في نص الشهر → يتعادل لما المرتب يتقيد |
+
+---
+
+## قواعد صارمة
+
+1. **`payslips` كلها snapshot** — ممنوع تحسب مرتب شهر قديم من الراتب الحالي.
+2. **الفلوس `BIGINT` بالقرش** (150.50 ج = 15050). ممنوع `NUMERIC`/`FLOAT`
+   للفلوس، وممنوع `number` في الـ TypeScript — كله `bigint`.
+3. **ممنوع `DELETE` على `ledger_entries`** — الإلغاء بـ `is_voided` + سبب
+   إجباري. مفروض بپوليسي `restrictive` على مستوى الداتابيز.
+4. **`recorded_at` منفصل عن `entry_date`** — بيكشف التسجيل المتأخر.
+5. **إشارة `amount` مربوطة بـ `entry_type`** بـ CHECK constraint. غلطة إشارة
+   واحدة بتقلب الرصيد وتبوّظ كل الحسابات اللي بعدها.
+
+---
+
+## هيكل المرتب
+
+مفتوح — مش أعمدة ثابتة. كل مكوّن ليه **قاعدة استحقاق**:
+
+- **شهري ثابت** — بياخده العامل كامل بغض النظر عن أيام حضوره.
+- **بيوم الحضور** — بيتحسب بعدد الأيام اللي حضرها فعلاً. اللي مجاش مااخدش
+  بدل انتقالات ولا وجبة.
+
+المكوّن الشهري متخزن **بقيمته الشهرية**، واللي بيوم الحضور **بقيمة اليوم**.
+
+**العامل اليومي = أساسي بقاعدة «بيوم الحضور».** مفيش `pay_type` منفصل —
+حالة واحدة بدل حالتين في كل الكود.
+
+تقدر تضيف مكوّنات جديدة (بدل إنتاج، بدل سكن…) من `/settings/components`
+من غير أي تعديل كود.
+
+---
+
+## الحضور
+
+بالساعات، مش بحالة ثابتة. `نسبة اليوم = الساعات ÷ ساعات الوردية` (محدودة
+بيوم كامل). ده بيغطي نص الوردية والـ6 ساعات وأي حاجة تانية بنفس الحقل،
+والإضافي بيتسجل منفصل.
+
+**الأوفلاين:** الحضور بيتكتب في IndexedDB الأول وبعدين بيتزامن. المزامنة
+`upsert` على `(employee_id, date)` فإعادة الإرسال ماتكسّرش حاجة. ده للحضور
+بس — الحركات المالية لازم تتأكد أونلاين.
+
+---
+
+## سقف السلفة
+
+```
+المبلغ الخاضع للسقف = max(0, المطلوب − الرصيد الموجب الحالي)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**الاستثناء الحرج:** السحب من رصيد موجب **مايخضعش للسقف إطلاقًا** — دي فلوس
+العامل اللي سايبها في المصنع، مش سلفة.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+التحذير **تحذيري مش مانع** — بيعرض الأرقام والمستخدم يكمّل لو عايز.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## الشاشات
 
-To learn more about Next.js, take a look at the following resources:
+| المسار | الوظيفة |
+|---|---|
+| `/` | فلوس العمال المحتجزة (أكبر رقم) + السلف + الحاضرين + مرتب الشهر التقديري |
+| `/attendance` | تسجيل الحضور اليومي بالساعات |
+| `/attendance/month` | الشبكة الشهرية |
+| `/employees` · `/employees/[id]` | الموظفين ومكوّنات مرتباتهم |
+| `/employees/[id]/statement` | كشف حساب كامل للطباعة بمكان توقيع |
+| `/employees/[id]/settlement` | إنهاء خدمة وتصفية الحساب على صفر |
+| `/transactions` | صرف / سلفة / خصم / مكافأة فردية + خطط التقسيط |
+| `/bonuses` | مكافآت جماعية بدفعة واحدة |
+| `/payroll` | معاينة → مراجعة → إقفال |
+| `/reports` | القسايم والملخص الشهري |
+| `/settings` · `/setup` | قواعد الحساب والأرصدة الافتتاحية |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## التشغيل محليًا
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev
+npm test        # اختبارات منطق الحساب
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## الرفع على Vercel
+
+المشروع جاهز للرفع من غير أي إعداد — قيم Supabase العامة موجودة في
+`.env.production` (شوف التعليق جوّاه: الـ publishable key مصمّم إنه يبان في
+المتصفح، والحماية من الـ RLS مش من إخفاء المفتاح).
+
+1. [vercel.com/new](https://vercel.com/new) → **Import** ريبو `Hr-Alharm`
+2. اختار فرع `claude/project-vercel-deployment-dh0o2y`
+3. **Deploy** — Vercel هيتعرّف على Next.js لوحده
+
+بعد أول رفع، ضيف الدومين في Supabase:
+**Authentication → URL Configuration → Redirect URLs** → `https://<your-app>.vercel.app/**`
+
+---
+
+## الدخول
+
+| المستخدم | الإيميل | كلمة السر المبدئية |
+|---|---|---|
+| محمد | `mohamed@alharm.local` | `Alharm@2026#M` |
+| عصام | `essam@alharm.local` | `Alharm@2026#E` |
+
+**غيّر الباسوردات دي أول ما تدخل** (Supabase → Authentication → Users).
+
+الإيميلات دي معرّفات دخول مش صناديق بريد حقيقية — يعني «نسيت كلمة السر»
+بالإيميل مش هتشتغل. لو عايزها تشتغل، غيّرهم لإيميلات حقيقية من نفس الشاشة.
+صاحب المشروع يقدر يعيد ضبط أي باسورد من الـ dashboard في أي وقت.
+
+**الصلاحية مربوطة بجدول `app_users` مش بمجرد وجود حساب** — لو حد عمل حساب
+جديد بأي طريقة، مش هيشوف أي داتا لحد ما يتضاف للجدول ده.
+
+---
+
+## قاعدة البيانات
+
+المشروع: `wbyiweilxjnaeyueazpd` (region `eu-west-3`).
+
+الـ migrations متسجلة في Supabase. لسحبها في الريبو:
+
+```bash
+npx supabase link --project-ref wbyiweilxjnaeyueazpd
+npx supabase db pull
+```
+
+الحساب بيتم كله في الداتابيز في دوال Postgres عشان المعاينة والإقفال
+مايفرقوش، وعشان الإقفال يبقى transaction واحدة:
+
+| الدالة | الوظيفة |
+|---|---|
+| `compute_payroll` | حساب مرتبات الشهر — بتستخدمها المعاينة والإقفال |
+| `finalize_payroll_run` | الإقفال: قيد الحركات + كتابة القسايم |
+| `compute_settlement_salary` | مرتب فترة إنهاء الخدمة |
+| `finalize_settlement` | التصفية على صفر (بترجع الترانزاكشن لو مقفلتش على صفر) |
+| `create_bonus_batch` / `void_bonus_batch` | دفعات المكافآت |
+
+### ملاحظات أمان معروفة
+
+- **`is_app_user()`** بتظهر في فحص Supabase كـ `SECURITY DEFINER` متاحة
+  للمستخدمين المسجلين. ده مقصود — الـ RLS policies محتاجاها، وهي بترجّع بس
+  إذا كان **اللي بينده هو نفسه** عضو ولا لأ.
+- **حماية الباسوردات المسرّبة مقفولة.** فعّلها من
+  **Authentication → Policies → Leaked password protection** — إعداد في
+  الـ dashboard مش في الكود.
+
+---
+
+## اللي برّه النطاق
+
+مفيش multi-tenant، ولا تأمينات وضرايب، ولا صلاحيات متعددة، ولا تطبيق
+للعمال، ولا حساب إجازات سنوية.
+
+---
+
+## تحذيرات مهمة للعميل
+
+1. **الأرصدة الافتتاحية أخطر خطوة في النظام كله.** شاشة `/setup` بتاخدها
+   بمراجعة إجبارية، بس **الأرقام نفسها لازم تتراجع وتتوقّع على ورق قبل
+   الإدخال**. لو دخلت غلط، النظام غلط من أول يوم ومحدش هيكتشف غير بعد شهور.
+
+2. **فلوس العمال المحتجزة مسؤولية مالية حقيقية.** لو اتصرفت في تشغيل المصنع
+   وجم العمال يطلبوها، دي أزمة كاش. الرقم ده أكبر رقم في الشاشة الرئيسية
+   عشان يتشاف كل يوم.
+
+3. **من غير جهاز بصمة، دقة الحضور = أمانة المسجِّل.** البرنامج بينظّم
+   الحسابات مش بيمنع التلاعب. `recorded_at` بيكشف التسجيل المتأخر بس.
+
+4. **مفيش عقود ولا تأمينات = مخاطرة قانونية على المصنع.** البرنامج دليل
+   مكتوب على طريقة الحساب، بس مش بيحل الموضوع ده.

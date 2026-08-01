@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# القيم العامة دي مقصود إنها تتحفظ في الجيت (شوف التعليق جواها)
+!.env.example
+!.env.production
