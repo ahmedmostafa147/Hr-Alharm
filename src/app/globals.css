@@ -5,19 +5,28 @@
  * للسالب، والباقي رمادي.
  */
 :root {
+  /* ألوان الإشارة المالية — دي وظيفية مش تزيينية وماتتغيرش مع الهوية */
   --positive: #0e7c4a; /* المصنع مدين للعامل */
   --negative: #b42318; /* العامل مدين للمصنع */
+
+  /* هوية الهرم لمواد التعبئة والتغليف */
+  --brand-navy: #16305c;
+  --brand-navy-dark: #0f2445;
+  --brand-gold: #c6982f;
+
   --ink: #1a1a1a;
   --muted: #6b7280;
   --line: #e5e7eb;
   --bg: #ffffff;
   --surface: #f9fafb;
-  --accent: #1d4ed8;
+  --accent: var(--brand-navy);
 }
 
 @theme inline {
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-brand: var(--brand-navy);
+  --color-gold: var(--brand-gold);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);

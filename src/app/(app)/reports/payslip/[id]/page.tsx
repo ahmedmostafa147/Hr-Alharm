@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
+import { PrintHeader } from "@/components/print-header";
 import { SignatureBlock } from "@/components/signature-block";
 import { toBigInt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
@@ -56,28 +57,26 @@ export default async function PayslipPage(props: {
       </div>
 
       <article className="card p-5">
-        <header className="flex items-start justify-between gap-4 flex-wrap border-b border-line pb-3 mb-3">
-          <div>
-            <h2 className="text-[18px] font-bold">{settings.factory_name}</h2>
-            <p className="text-[15px] font-semibold mt-1">
-              قسيمة مرتب — {run ? monthLabel(run.year, run.month) : ""}
-            </p>
-          </div>
-          <div className="text-[13px]">
-            <p className="text-muted">
-              تاريخ الإقفال:{" "}
-              <span className="num">
-                {run?.finalized_at
-                  ? formatDate(run.finalized_at.slice(0, 10))
-                  : "—"}
-              </span>
-            </p>
-            <p className="text-muted">
-              تاريخ الطباعة:{" "}
-              <span className="num">{formatDate(todayISO())}</span>
-            </p>
-          </div>
-        </header>
+        <PrintHeader
+          factoryName={settings.factory_name}
+          title={`قسيمة مرتب — ${run ? monthLabel(run.year, run.month) : ""}`}
+          meta={
+            <>
+              <p className="text-muted">
+                تاريخ الإقفال:{" "}
+                <span className="num">
+                  {run?.finalized_at
+                    ? formatDate(run.finalized_at.slice(0, 10))
+                    : "—"}
+                </span>
+              </p>
+              <p className="text-muted">
+                تاريخ الطباعة:{" "}
+                <span className="num">{formatDate(todayISO())}</span>
+              </p>
+            </>
+          }
+        />
 
         <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2 text-[14px] mb-4">
           <div className="flex gap-2">

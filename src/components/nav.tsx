@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
 
@@ -22,10 +23,21 @@ export function Nav({ userName }: { userName: string }) {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="no-print border-b border-line bg-bg sticky top-0 z-10">
+    <header className="no-print border-b border-line bg-bg sticky top-0 z-10 border-t-2 border-t-gold">
       <div className="mx-auto max-w-[1400px] px-3">
         <div className="flex items-center gap-3 h-12">
-          <span className="font-bold text-[15px] shrink-0">المرتبات</span>
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <Image
+              src="/logo.jpg"
+              alt=""
+              width={72}
+              height={72}
+              className="w-7 h-7 object-cover object-top mix-blend-multiply"
+            />
+            <span className="font-bold text-[15px] text-brand hidden sm:inline">
+              الهرم
+            </span>
+          </Link>
 
           <nav className="flex items-center gap-0.5 overflow-x-auto flex-1">
             {LINKS.map((l) => (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
+import { PrintHeader } from "@/components/print-header";
 import { toBigInt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
 import { monthLabel, formatDate, todayISO } from "@/lib/dates";
@@ -77,18 +78,16 @@ export default async function MonthlyReportPage(props: {
         </div>
       ) : (
         <article className="card p-5">
-          <header className="border-b border-line pb-3 mb-3 flex items-start justify-between gap-4 flex-wrap">
-            <div>
-              <h2 className="text-[18px] font-bold">{settings.factory_name}</h2>
-              <p className="text-[15px] font-semibold mt-1">
-                ملخص مرتبات {monthLabel(year, month)}
+          <PrintHeader
+            factoryName={settings.factory_name}
+            title={`ملخص مرتبات ${monthLabel(year, month)}`}
+            meta={
+              <p className="text-muted">
+                تاريخ الطباعة:{" "}
+                <span className="num">{formatDate(todayISO())}</span>
               </p>
-            </div>
-            <p className="text-[13px] text-muted">
-              تاريخ الطباعة:{" "}
-              <span className="num">{formatDate(todayISO())}</span>
-            </p>
-          </header>
+            }
+          />
 
           <div className="grid gap-3 sm:grid-cols-3 mb-4">
             <div>
