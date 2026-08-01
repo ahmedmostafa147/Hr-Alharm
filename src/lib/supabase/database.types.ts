@@ -670,6 +670,14 @@ export type Database = {
         Args: { p_month: number; p_year: number; p_by: string }
         Returns: string
       }
+      compute_settlement_salary: {
+        Args: { p_employee: string; p_last_day: string }
+        Returns: number
+      }
+      finalize_settlement: {
+        Args: { p_settlement: string; p_by: string }
+        Returns: number
+      }
     }
     Enums: {
       accrual_method: "monthly" | "per_attended_day"
@@ -683,6 +691,7 @@ export type Database = {
         | "salary_earned"
         | "overtime"
         | "bonus"
+        | "cash_in"
         | "cash_out"
         | "absence_deduction"
         | "other_deduction"

@@ -4,6 +4,7 @@ export type EntryType =
   | "salary_earned"
   | "overtime"
   | "bonus"
+  | "cash_in"
   | "cash_out"
   | "absence_deduction"
   | "other_deduction"
@@ -27,6 +28,7 @@ export const ENTRY_SIGN: Record<EntryType, -1 | 0 | 1> = {
   salary_earned: 1,
   overtime: 1,
   bonus: 1,
+  cash_in: 1,
   cash_out: -1,
   absence_deduction: -1,
   other_deduction: -1,
@@ -37,6 +39,7 @@ export const ENTRY_LABEL: Record<EntryType, string> = {
   salary_earned: "مرتب مستحق",
   overtime: "إضافي",
   bonus: "مكافأة",
+  cash_in: "تحصيل من العامل",
   cash_out: "صرف / سلفة",
   absence_deduction: "خصم غياب",
   other_deduction: "خصم",
