@@ -646,6 +646,30 @@ export type Database = {
         Args: { p_batch: string; p_reason: string; p_by: string }
         Returns: number
       }
+      compute_payroll: {
+        Args: { p_month: number; p_year: number }
+        Returns: {
+          employee_id: string
+          employee_name: string
+          components_snapshot: Json
+          gross_earned: number
+          days_present: number
+          days_absent_excused: number
+          days_absent_unexcused: number
+          overtime_hours: number
+          overtime_amount: number
+          absence_deduction: number
+          net_earned: number
+          balance_before: number
+          balance_after: number
+          installment: number
+          suggested_payout: number
+        }[]
+      }
+      finalize_payroll_run: {
+        Args: { p_month: number; p_year: number; p_by: string }
+        Returns: string
+      }
     }
     Enums: {
       accrual_method: "monthly" | "per_attended_day"
