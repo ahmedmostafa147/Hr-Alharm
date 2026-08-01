@@ -18,7 +18,8 @@ export default async function AppLayout({
   return (
     <div className="min-h-screen flex flex-col">
       <Nav userName={member?.display_name ?? user.email ?? ""} />
-      <main className="flex-1 mx-auto max-w-[1400px] w-full px-3 py-4">
+      {/* المسافة التحت عشان شريط الموبايل ما يغطّيش آخر الصفحة */}
+      <main className="flex-1 mx-auto max-w-[1400px] w-full px-3 py-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-4 print:pb-0">
         {children}
       </main>
     </div>

@@ -3,68 +3,186 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { signOut } from "@/app/login/actions";
+import {
+  AttendanceIcon,
+  BonusIcon,
+  EmployeesIcon,
+  HomeIcon,
+  MoreIcon,
+  PayrollIcon,
+  ReportsIcon,
+  SettingsIcon,
+  TransactionsIcon,
+} from "./nav-icons";
 
-const LINKS = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/attendance", label: "الحضور" },
-  { href: "/employees", label: "الموظفين" },
-  { href: "/transactions", label: "الحركات" },
-  { href: "/bonuses", label: "المكافآت" },
-  { href: "/payroll", label: "المرتبات" },
-  { href: "/reports", label: "التقارير" },
-  { href: "/settings", label: "الإعدادات" },
+type Item = {
+  href: string;
+  label: string;
+  Icon: (p: { className?: string }) => React.ReactElement;
+};
+
+/** الشاشات اليومية — دي اللي بتظهر في شريط الموبايل التحت */
+const PRIMARY: Item[] = [
+  { href: "/", label: "الرئيسية", Icon: HomeIcon },
+  { href: "/attendance", label: "الحضور", Icon: AttendanceIcon },
+  { href: "/employees", label: "الموظفين", Icon: EmployeesIcon },
+  { href: "/transactions", label: "الحركات", Icon: TransactionsIcon },
 ];
 
-export function Nav({ userName }: { userName: string }) {
-  const pathname = usePathname();
+/** شاشات آخر الشهر والإعداد — جوه «المزيد» على الموبايل */
+const SECONDARY: Item[] = [
+  { href: "/bonuses", label: "المكافآت", Icon: BonusIcon },
+  { href: "/payroll", label: "المرتبات", Icon: PayrollIcon },
+  { href: "/reports", label: "التقارير", Icon: ReportsIcon },
+  { href: "/settings", label: "الإعدادات", Icon: SettingsIcon },
+];
 
-  const isActive = (href: string) =>
+const ALL = [...PRIMARY, ...SECONDARY];
+
+function useIsActive() {
+  const pathname = usePathname();
+  return (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+export function Nav({ userName }: { userName: string }) {
+  const isActive = useIsActive();
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  // اقفل «المزيد» أول ما الصفحة تتغيّر
+  useEffect(() => setMoreOpen(false), [pathname]);
+
+  // امنع الصفحة ورا اللوحة إنها تتزحلق وهي مفتوحة
+  useEffect(() => {
+    if (!moreOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [moreOpen]);
+
+  const secondaryActive = SECONDARY.some((l) => isActive(l.href));
 
   return (
-    <header className="no-print border-b border-line bg-bg sticky top-0 z-10 border-t-2 border-t-gold">
-      <div className="mx-auto max-w-[1400px] px-3">
-        <div className="flex items-center gap-3 h-12">
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <Image
-              src="/logo.jpg"
-              alt=""
-              width={72}
-              height={72}
-              className="w-7 h-7 object-cover object-top mix-blend-multiply"
-            />
-            <span className="font-bold text-[15px] text-brand hidden sm:inline">
-              الهرم
-            </span>
-          </Link>
+    <>
+      <header className="no-print border-b border-line bg-bg sticky top-0 z-20 border-t-2 border-t-gold">
+        <div className="mx-auto max-w-[1400px] px-3">
+          <div className="flex items-center gap-3 h-12">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <Image
+                src="/logo-mark.png"
+                alt=""
+                width={794}
+                height={470}
+                priority
+                className="h-6 w-auto"
+              />
+              <span className="font-bold text-[15px] text-brand">الهرم</span>
+            </Link>
 
-          <nav className="flex items-center gap-0.5 overflow-x-auto flex-1">
-            {LINKS.map((l) => (
+            {/* اللينكات كاملة على الشاشات الكبيرة بس — على الموبايل تحت */}
+            <nav className="hidden sm:flex items-center gap-0.5 flex-1">
+              {ALL.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={isActive(l.href) ? "page" : undefined}
+                  className={`px-2.5 py-1.5 rounded text-[14px] whitespace-nowrap ${
+                    isActive(l.href)
+                      ? "bg-accent text-white font-medium"
+                      : "text-ink hover:bg-surface"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+
+            <span className="text-[13px] text-muted shrink-0 ms-auto sm:ms-0 truncate max-w-[45vw] sm:max-w-none">
+              {userName}
+            </span>
+            <form action={signOut} className="shrink-0">
+              <button className="btn !px-2 !py-1 text-[13px]" type="submit">
+                خروج
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      {/* لوحة «المزيد» — موبايل بس */}
+      {moreOpen && (
+        <div className="sm:hidden no-print fixed inset-0 z-30">
+          <button
+            aria-label="إغلاق"
+            onClick={() => setMoreOpen(false)}
+            className="absolute inset-0 bg-black/40"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-bg rounded-t-2xl border-t border-line pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto w-10 h-1 rounded-full bg-line my-3" />
+            <nav className="grid gap-0.5 px-3 pb-2">
+              {SECONDARY.map(({ href, label, Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className={`flex items-center gap-3 px-3 py-3 rounded-lg text-[15px] ${
+                    isActive(href)
+                      ? "bg-accent text-white font-medium"
+                      : "text-ink active:bg-surface"
+                  }`}
+                >
+                  <Icon className="w-5 h-5" />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* شريط الموبايل التحت */}
+      <nav
+        className="sm:hidden no-print fixed bottom-0 inset-x-0 z-20 bg-bg border-t border-line pb-[env(safe-area-inset-bottom)]"
+        aria-label="القائمة الرئيسية"
+      >
+        <div className="grid grid-cols-5">
+          {PRIMARY.map(({ href, label, Icon }) => {
+            const active = isActive(href);
+            return (
               <Link
-                key={l.href}
-                href={l.href}
-                className={`px-2.5 py-1.5 rounded text-[14px] whitespace-nowrap ${
-                  isActive(l.href)
-                    ? "bg-accent text-white font-medium"
-                    : "text-ink hover:bg-surface"
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex flex-col items-center justify-center gap-1 py-2 text-[11px] ${
+                  active ? "text-accent font-medium" : "text-muted"
                 }`}
               >
-                {l.label}
+                <Icon className="w-[22px] h-[22px]" />
+                {label}
               </Link>
-            ))}
-          </nav>
+            );
+          })}
 
-          <span className="text-[13px] text-muted shrink-0 hidden sm:inline">
-            {userName}
-          </span>
-          <form action={signOut} className="shrink-0">
-            <button className="btn !px-2 !py-1 text-[13px]" type="submit">
-              خروج
-            </button>
-          </form>
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            aria-expanded={moreOpen}
+            className={`flex flex-col items-center justify-center gap-1 py-2 text-[11px] ${
+              secondaryActive || moreOpen
+                ? "text-accent font-medium"
+                : "text-muted"
+            }`}
+          >
+            <MoreIcon className="w-[22px] h-[22px]" />
+            المزيد
+          </button>
         </div>
-      </div>
-    </header>
+      </nav>
+    </>
   );
 }

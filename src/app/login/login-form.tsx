@@ -74,7 +74,11 @@ export function LoginForm({ next }: { next: string }) {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="field !py-2.5 !pe-11"
+            /* مسافة وزرار العين الاتنين يمين بالظاهر (مش منطقي):
+               الحقل نفسه dir=ltr فـ pe بتتحسب من ناحيته، والزرار بيتحسب
+               باتجاه الصفحة RTL — فكانوا بيقعوا على ناحيتين مختلفين
+               والأيقونة تركب على الكلام */
+            className="field !py-2.5 !pr-11"
             dir="ltr"
             onKeyUp={(e) =>
               setCapsLock(e.getModifierState?.("CapsLock") ?? false)
@@ -86,7 +90,7 @@ export function LoginForm({ next }: { next: string }) {
             aria-label={showPassword ? "إخفاء كلمة السر" : "إظهار كلمة السر"}
             aria-pressed={showPassword}
             title={showPassword ? "إخفاء كلمة السر" : "إظهار كلمة السر"}
-            className="absolute inset-y-0 end-0 flex items-center px-3 text-muted hover:text-ink"
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-muted hover:text-ink"
           >
             <EyeIcon off={showPassword} />
           </button>

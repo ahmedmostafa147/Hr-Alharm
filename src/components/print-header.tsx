@@ -14,11 +14,11 @@ export function PrintHeader({
     <header className="flex items-start justify-between gap-4 flex-wrap border-b-2 border-brand pb-3 mb-4">
       <div className="flex items-center gap-3">
         <Image
-          src="/logo.jpg"
+          src="/logo.png"
           alt=""
-          width={130}
-          height={130}
-          className="w-14 h-14 object-contain mix-blend-multiply"
+          width={794}
+          height={764}
+          className="w-14 h-auto object-contain"
         />
         <div>
           <h2 className="text-[17px] font-bold text-brand leading-tight">
