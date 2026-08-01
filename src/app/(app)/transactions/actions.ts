@@ -1,0 +1,146 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/supabase/server";
+import { parseEGP, MoneyError } from "@/lib/money";
+import { signedAmount, type EntryType } from "@/lib/ledger";
+
+export interface FormState {
+  error?: string;
+  ok?: string;
+}
+
+/** الأنواع اللي المستخدم يقدر يسجّلها بإيده. الباقي بيتقيّد من تشغيل المرتب. */
+const MANUAL_TYPES = new Set<EntryType>([
+  "cash_out",
+  "other_deduction",
+  "bonus",
+]);
+
+export async function recordEntry(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+
+  const employeeId = String(fd.get("employee_id") ?? "");
+  const type = String(fd.get("entry_type") ?? "") as EntryType;
+  const entryDate = String(fd.get("entry_date") ?? "");
+  const description = String(fd.get("description") ?? "").trim() || null;
+
+  if (!employeeId) return { error: "اختار الموظف" };
+  if (!MANUAL_TYPES.has(type)) return { error: "نوع الحركة غير صالح" };
+  if (!entryDate) return { error: "التاريخ مطلوب" };
+
+  let magnitude: bigint;
+  try {
+    magnitude = parseEGP(String(fd.get("amount") ?? ""));
+  } catch (e) {
+    return { error: e instanceof MoneyError ? e.message : "مبلغ غير صالح" };
+  }
+  if (magnitude <= 0n) return { error: "المبلغ لازم يكون أكبر من صفر" };
+
+  // المستخدم بيدخل مبلغ موجب دايمًا — النظام هو اللي بيحط الإشارة
+  const amount = signedAmount(type, magnitude);
+
+  const { error } = await supabase.from("ledger_entries").insert({
+    employee_id: employeeId,
+    entry_type: type,
+    amount: Number(amount),
+    entry_date: entryDate,
+    description,
+    recorded_by: user.email ?? "",
+  });
+
+  if (error) return { error: `ماتسجلش: ${error.message}` };
+
+  revalidatePath("/transactions");
+  revalidatePath(`/employees/${employeeId}`);
+  revalidatePath("/");
+  return { ok: "الحركة اتسجلت." };
+}
+
+export async function voidEntry(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+
+  const id = String(fd.get("id") ?? "");
+  const reason = String(fd.get("reason") ?? "").trim();
+
+  if (!id) return { error: "الحركة غير محددة" };
+  if (!reason) return { error: "لازم تكتب سبب الإلغاء" };
+
+  const { error } = await supabase
+    .from("ledger_entries")
+    .update({
+      is_voided: true,
+      voided_reason: reason,
+      voided_by: user.email ?? "",
+      voided_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .eq("is_voided", false);
+
+  if (error) return { error: `ماتلغتش: ${error.message}` };
+
+  revalidatePath("/transactions");
+  revalidatePath("/employees", "layout");
+  revalidatePath("/");
+  return { ok: "الحركة اتلغت." };
+}
+
+export async function createRepaymentPlan(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+
+  const employeeId = String(fd.get("employee_id") ?? "");
+  const months = Number(fd.get("months") ?? 0);
+  const startMonth = String(fd.get("start_month") ?? "");
+
+  if (!employeeId) return { error: "اختار الموظف" };
+  if (![1, 2, 3].includes(months)) return { error: "التقسيط من شهر لـ3 شهور" };
+  if (!startMonth) return { error: "شهر البداية مطلوب" };
+
+  let total: bigint;
+  try {
+    total = parseEGP(String(fd.get("total_amount") ?? ""));
+  } catch (e) {
+    return { error: e instanceof MoneyError ? e.message : "مبلغ غير صالح" };
+  }
+  if (total <= 0n) return { error: "المبلغ لازم يكون أكبر من صفر" };
+
+  // القسط الأخير بياخد الباقي عشان مجموع الأقساط يساوي الإجمالي بالظبط
+  const monthly = total / BigInt(months);
+
+  const { error } = await supabase.from("repayment_plans").insert({
+    employee_id: employeeId,
+    total_amount: Number(total),
+    months,
+    monthly_amount: Number(monthly),
+    start_month: `${startMonth}-01`,
+    created_by: user.email ?? "",
+  });
+
+  if (error) return { error: `ماتسجلش: ${error.message}` };
+
+  revalidatePath("/transactions");
+  revalidatePath(`/employees/${employeeId}`);
+  return { ok: "خطة التقسيط اتسجلت." };
+}
+
+export async function cancelRepaymentPlan(fd: FormData) {
+  const { supabase } = await requireUser();
+  const id = String(fd.get("id") ?? "");
+  if (!id) return;
+
+  await supabase
+    .from("repayment_plans")
+    .update({ status: "cancelled" })
+    .eq("id", id);
+
+  revalidatePath("/transactions");
+}

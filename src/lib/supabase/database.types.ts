@@ -633,6 +633,19 @@ export type Database = {
     }
     Functions: {
       is_app_user: { Args: never; Returns: boolean }
+      create_bonus_batch: {
+        Args: {
+          p_description: string
+          p_entry_date: string
+          p_recorded_by: string
+          p_items: Json
+        }
+        Returns: string
+      }
+      void_bonus_batch: {
+        Args: { p_batch: string; p_reason: string; p_by: string }
+        Returns: number
+      }
     }
     Enums: {
       accrual_method: "monthly" | "per_attended_day"
