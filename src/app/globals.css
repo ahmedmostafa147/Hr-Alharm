@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/*
+ * الوظيفة هنا إشارة مالية مش تزيين — لون واحد للموجب ولون واحد
+ * للسالب، والباقي رمادي.
+ */
+:root {
+  --positive: #0e7c4a; /* المصنع مدين للعامل */
+  --negative: #b42318; /* العامل مدين للمصنع */
+  --ink: #1a1a1a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #ffffff;
+  --surface: #f9fafb;
+  --accent: #1d4ed8;
+}
+
+@theme inline {
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-arabic), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-size: 15px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/*
+ * من غير tabular-nums الأرقام مش هتتراص تحت بعض وقراءة الجدول
+ * هتبقى وحشة. لازم على كل عمود فلوس.
+ */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: end;
+}
+
+.num-lg {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.pos {
+  color: var(--positive);
+}
+.neg {
+  color: var(--negative);
+}
+
+/* ---- الجداول: كثيفة عمدًا. الأولوية لأقصى عدد صفوف يبان ---- */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tbl th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: start;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  background: var(--surface);
+}
+.tbl td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.tbl tbody tr:hover {
+  background: var(--surface);
+}
+.tbl .money {
+  font-weight: 500;
+}
+
+.voided {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+/* ---- عناصر الإدخال ---- */
+.field {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 15px;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+.field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.field[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.btn {
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--surface);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+  background: var(--accent);
+}
+.btn-danger {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: #fff;
+}
+.btn-danger:hover {
+  filter: brightness(1.1);
+  background: var(--negative);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+/* ---- الطباعة: كشف الحساب والقسايم والمخالصة ---- */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff;
+    font-size: 12pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: revert !important;
+  }
+  .tbl th {
+    background: #f3f4f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pos,
+  .neg {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .tbl tr,
+  .avoid-break {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  a[href]::after {
+    content: none !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

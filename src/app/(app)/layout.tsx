@@ -1,0 +1,26 @@
+import { Nav } from "@/components/nav";
+import { requireUser } from "@/lib/supabase/server";
+
+export default async function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  // الـ proxy بيعمل فحص مبدئي — ده التحقق الحقيقي
+  const { supabase, user } = await requireUser();
+
+  const { data: member } = await supabase
+    .from("app_users")
+    .select("display_name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Nav userName={member?.display_name ?? user.email ?? ""} />
+      <main className="flex-1 mx-auto max-w-[1400px] w-full px-3 py-4">
+        {children}
+      </main>
+    </div>
+  );
+}

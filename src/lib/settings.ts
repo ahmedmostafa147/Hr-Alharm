@@ -1,0 +1,85 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./supabase/database.types";
+
+export type Settings = Record<string, string>;
+
+export const SETTING_DEFAULTS: Settings = {
+  factory_name: "المصنع",
+  day_divisor: "30",
+  standard_shift_hours: "8",
+  standard_working_days: "26",
+  absence_excused_days: "1",
+  absence_unexcused_days: "2",
+  advance_cap_percent: "50",
+  weekly_rest_days: "5",
+  overtime_mode: "auto",
+  overtime_fixed_rate: "0",
+  opening_balances_done: "false",
+};
+
+export const SETTING_LABELS: Record<string, string> = {
+  factory_name: "اسم المصنع",
+  day_divisor: "المرتب مقسوم على (لحساب قيمة اليوم)",
+  standard_shift_hours: "ساعات الوردية الكاملة",
+  standard_working_days: "أيام العمل القياسية في الشهر",
+  absence_excused_days: "خصم الغياب بإذن (بالأيام)",
+  absence_unexcused_days: "خصم الغياب بدون إذن (بالأيام)",
+  advance_cap_percent: "سقف السلفة (% من الأجر المرجعي)",
+  weekly_rest_days: "أيام الراحة الأسبوعية",
+  overtime_mode: "طريقة حساب الإضافي",
+  overtime_fixed_rate: "سعر ساعة الإضافي الثابت",
+};
+
+export async function loadSettings(
+  supabase: SupabaseClient<Database>,
+): Promise<Settings> {
+  const { data } = await supabase.from("settings").select("key, value");
+  const loaded = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
+  return { ...SETTING_DEFAULTS, ...loaded };
+}
+
+export function settingBig(s: Settings, key: string): bigint {
+  const raw = s[key] ?? SETTING_DEFAULTS[key] ?? "0";
+  try {
+    return BigInt(raw);
+  } catch {
+    return BigInt(SETTING_DEFAULTS[key] ?? "0");
+  }
+}
+
+export function settingInt(s: Settings, key: string): number {
+  return Number(s[key] ?? SETTING_DEFAULTS[key] ?? 0);
+}
+
+/** أيام الراحة الأسبوعية كأرقام: 0=الأحد … 6=السبت */
+export function restDays(s: Settings): number[] {
+  return (s.weekly_rest_days ?? "5")
+    .split(",")
+    .map((d) => Number(d.trim()))
+    .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+}
+
+export const DAY_NAMES = [
+  "الأحد",
+  "الاتنين",
+  "التلات",
+  "الأربع",
+  "الخميس",
+  "الجمعة",
+  "السبت",
+];
+
+export const MONTH_NAMES = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
+];
