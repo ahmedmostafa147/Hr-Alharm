@@ -38,6 +38,33 @@ function Num({
   );
 }
 
+function Txt({
+  name,
+  label,
+  value,
+  ltr = false,
+}: {
+  name: string;
+  label: string;
+  value: string;
+  ltr?: boolean;
+}) {
+  return (
+    <div>
+      <label className="label" htmlFor={name}>
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        defaultValue={value}
+        className={`field ${ltr ? "num !text-start" : ""}`}
+        dir={ltr ? "ltr" : undefined}
+      />
+    </div>
+  );
+}
+
 export function SettingsForm({ settings }: { settings: Settings }) {
   const [state, formAction] = useActionState<FormState, FormData>(
     updateSettings,
@@ -50,20 +77,46 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
   return (
     <form action={formAction} className="grid gap-4">
-      <div>
-        <label className="label" htmlFor="factory_name">
-          اسم المصنع
-        </label>
-        <input
-          id="factory_name"
-          name="factory_name"
-          defaultValue={settings.factory_name}
-          className="field"
-        />
-        <p className="text-[12px] text-muted mt-1">
-          بيظهر في كشوف الحساب والقسايم المطبوعة.
+      <fieldset className="grid gap-3">
+        <legend className="text-[13px] font-semibold mb-2">
+          بيانات الشركة
+        </legend>
+        <p className="text-[12px] text-muted -mt-1">
+          دي اللي بتظهر في ترويسة كشوف الحساب والقسايم والمخالصات. اللي تسيبه
+          فاضي مش هيظهر على الورق أصلاً.
         </p>
-      </div>
+
+        <Txt
+          name="factory_name"
+          label="اسم الشركة"
+          value={settings.factory_name}
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Txt
+            name="company_address"
+            label="العنوان"
+            value={settings.company_address}
+          />
+          <Txt
+            name="company_phone"
+            label="التليفون"
+            value={settings.company_phone}
+            ltr
+          />
+          <Txt
+            name="company_cr"
+            label="السجل التجاري"
+            value={settings.company_cr}
+            ltr
+          />
+          <Txt
+            name="company_tax"
+            label="البطاقة الضريبية"
+            value={settings.company_tax}
+            ltr
+          />
+        </div>
+      </fieldset>
 
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="text-[13px] font-semibold mb-2">قواعد الحساب</legend>

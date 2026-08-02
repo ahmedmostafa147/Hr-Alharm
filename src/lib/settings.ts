@@ -6,6 +6,12 @@ export type Settings = Record<string, string>;
 
 export const SETTING_DEFAULTS: Settings = {
   factory_name: "المصنع",
+  // بيانات الشركة اللي بتظهر في ترويسة الورق المطبوع. سايبينها فاضية
+  // بدل ما نحط قيم مخترعة — اللي مايتملاش مابيظهرش على الورق أصلاً.
+  company_address: "",
+  company_phone: "",
+  company_cr: "",
+  company_tax: "",
   day_divisor: "30",
   standard_shift_hours: "8",
   standard_working_days: "26",
@@ -19,7 +25,11 @@ export const SETTING_DEFAULTS: Settings = {
 };
 
 export const SETTING_LABELS: Record<string, string> = {
-  factory_name: "اسم المصنع",
+  factory_name: "اسم الشركة",
+  company_address: "العنوان",
+  company_phone: "التليفون",
+  company_cr: "السجل التجاري",
+  company_tax: "البطاقة الضريبية",
   day_divisor: "المرتب مقسوم على (لحساب قيمة اليوم)",
   standard_shift_hours: "ساعات الوردية الكاملة",
   standard_working_days: "أيام العمل القياسية في الشهر",

@@ -10,8 +10,10 @@ const arabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "نظام المرتبات",
-  description: "حضور ومرتبات وحساب جاري للعمال",
+  // الاسم الكامل في التبويب عشان اللي فاتح كذا تبويب يعرف ده إيه
+  title: "الهرم لمواد التعبئة والتغليف — نظام المرتبات والحساب الجاري",
+  description: "حضور ومرتبات وحساب جاري لعمال الهرم لمواد التعبئة والتغليف",
+  applicationName: "نظام المرتبات والحساب الجاري",
 };
 
 export const viewport: Viewport = {

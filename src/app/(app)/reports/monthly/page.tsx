@@ -4,6 +4,7 @@ import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
 import { PrintHeader } from "@/components/print-header";
+import { docRef } from "@/lib/doc-ref";
 import { toBigInt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
 import { monthLabel, formatDate, todayISO } from "@/lib/dates";
@@ -91,7 +92,8 @@ export default async function MonthlyReportPage(props: {
       ) : (
         <article className="card p-5">
           <PrintHeader
-            factoryName={settings.factory_name}
+            settings={settings}
+            docRef={docRef("monthly", year, month)}
             title={`ملخص مرتبات ${monthLabel(year, month)}`}
             meta={
               <p className="text-muted">

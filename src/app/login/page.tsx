@@ -23,15 +23,20 @@ export default async function LoginPage(props: {
 
         <div className="card p-6 shadow-[0_1px_3px_rgba(22,48,92,0.08),0_8px_24px_-8px_rgba(22,48,92,0.15)]">
           <div className="text-center mb-5">
-            <h1 className="text-[18px] font-bold text-brand">نظام المرتبات</h1>
-            <p className="text-[13px] text-muted mt-1">سجّل دخولك للمتابعة</p>
+            <h1 className="text-[17px] font-bold text-brand leading-snug">
+              الهرم لمواد التعبئة والتغليف
+            </h1>
+            <p className="text-[14px] font-medium mt-0.5">
+              نظام المرتبات والحساب الجاري
+            </p>
+            <p className="text-[13px] text-muted mt-2">سجّل دخولك للمتابعة</p>
           </div>
 
           <LoginForm next={next ?? "/"} />
         </div>
 
         <p className="text-center text-[12px] text-muted mt-5">
-          الهرم لمواد التعبئة والتغليف
+          للاستخدام الداخلي
         </p>
       </div>
     </main>

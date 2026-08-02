@@ -5,6 +5,7 @@ import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
 import { PrintHeader } from "@/components/print-header";
+import { docRef } from "@/lib/doc-ref";
 import { SignatureBlock } from "@/components/signature-block";
 import { toBigInt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
@@ -63,7 +64,8 @@ export default async function PayslipPage(props: {
 
       <article className="card p-5">
         <PrintHeader
-          factoryName={settings.factory_name}
+          settings={settings}
+          docRef={docRef("payslip", slip.id)}
           title={`قسيمة مرتب — ${run ? monthLabel(run.year, run.month) : ""}`}
           meta={
             <>

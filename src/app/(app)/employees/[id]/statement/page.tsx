@@ -9,6 +9,7 @@ import { SignatureBlock } from "@/components/signature-block";
 import { toBigInt } from "@/lib/money";
 import { loadSettings } from "@/lib/settings";
 import { formatDate, todayISO } from "@/lib/dates";
+import { docRef } from "@/lib/doc-ref";
 
 export const dynamic = "force-dynamic";
 
@@ -117,8 +118,9 @@ export default async function StatementPage(props: {
       {/* ده اللي بيتطبع */}
       <article className="card p-5">
         <PrintHeader
-          factoryName={settings.factory_name}
+          settings={settings}
           title="كشف حساب عامل"
+          docRef={docRef("statement", id, fromDate ?? "start", toDate)}
           meta={
             <>
               <p>
