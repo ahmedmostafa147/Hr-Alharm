@@ -49,7 +49,7 @@ export default async function Dashboard() {
     (a) => a.status === "present",
   ).length;
 
-  // مرتب الشهر التقديري = مجموع الأجر المرجعي للعمال النشطين
+  // مرتب الشهر التقديري = مجموع إجمالي مرتبات العمال النشطين
   const byEmployee = new Map<string, SalaryComponent[]>();
   for (const row of componentsRes.data ?? []) {
     const type = row.salary_component_types as unknown as {

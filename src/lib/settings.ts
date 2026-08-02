@@ -35,7 +35,7 @@ export const SETTING_LABELS: Record<string, string> = {
   standard_working_days: "أيام العمل القياسية في الشهر",
   absence_excused_days: "خصم الغياب بإذن (بالأيام)",
   absence_unexcused_days: "خصم الغياب بدون إذن (بالأيام)",
-  advance_cap_percent: "سقف السلفة (% من الأجر المرجعي)",
+  advance_cap_percent: "سقف السلفة (% من إجمالي المرتب)",
   weekly_rest_days: "أيام الراحة الأسبوعية",
   overtime_mode: "طريقة حساب الإضافي",
   overtime_fixed_rate: "سعر ساعة الإضافي الثابت",

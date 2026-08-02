@@ -77,7 +77,7 @@ export default async function EmployeesPage(props: {
                 <th className="hidden sm:table-cell">الوظيفة</th>
                 <th className="hidden md:table-cell">التليفون</th>
                 <th className="hidden lg:table-cell">تاريخ البداية</th>
-                <th>الأجر المرجعي</th>
+                <th>إجمالي المرتب الشهري</th>
                 <th>الرصيد</th>
               </tr>
             </thead>

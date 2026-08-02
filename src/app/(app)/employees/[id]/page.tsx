@@ -138,7 +138,7 @@ export default async function EmployeePage(props: {
 
         <section className="card p-3">
           <h2 className="text-[13px] font-semibold text-muted mb-1">
-            الأجر الشهري المرجعي
+            إجمالي المرتب الشهري
           </h2>
           <Money value={reference} className="!text-[22px] font-semibold" />
         </section>

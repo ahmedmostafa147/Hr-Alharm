@@ -34,7 +34,7 @@ export function ComponentsEditor({
   const workingDays = BigInt(standardWorkingDays || "26");
   const capPercent = BigInt(advanceCapPercent || "50");
 
-  // معاينة فورية — عشان تشوف الأجر المرجعي والسقف قبل ما تحفظ
+  // معاينة فورية — عشان تشوف الإجمالي والسقف قبل ما تحفظ
   const { reference, cap } = useMemo(() => {
     const comps: SalaryComponent[] = types
       .map((t) => {
@@ -72,6 +72,15 @@ export function ComponentsEditor({
 
       <div className="overflow-x-auto">
         <table className="tbl">
+          <caption className="caption-top text-start text-[13px] text-muted p-3 pt-0 leading-relaxed">
+            المبلغ اللي بتكتبه معناه يتغيّر حسب قاعدة الاستحقاق:{" "}
+            <strong className="text-ink">شهري ثابت</strong> يعني الرقم ده بياخده
+            آخر الشهر مهما حضر،{" "}
+            <strong className="text-ink">بيوم الحضور</strong> يعني الرقم ده عن
+            كل يوم يحضره — يعني ٥٠ بيوم الحضور بتساوي{" "}
+            <span className="num">{(50 * Number(workingDays)).toString()}</span>{" "}
+            في الشهر.
+          </caption>
           <thead>
             <tr>
               <th>المكوّن</th>
@@ -111,7 +120,13 @@ export function ComponentsEditor({
                       className="field num !w-24"
                       dir="ltr"
                     />
-                    <span className="text-[12px] text-muted whitespace-nowrap">
+                    <span
+                      className={`text-[12px] whitespace-nowrap px-1.5 py-0.5 rounded font-medium ${
+                        t.accrual === "per_attended_day"
+                          ? "bg-[#fef3c7] text-[#92400e]"
+                          : "text-muted"
+                      }`}
+                    >
                       {ACCRUAL_UNIT[t.accrual]}
                     </span>
                   </div>
@@ -125,7 +140,7 @@ export function ComponentsEditor({
       <div className="p-3 border-t border-line grid gap-2">
         <div className="flex flex-wrap gap-x-6 gap-y-1 text-[14px]">
           <span>
-            الأجر الشهري المرجعي:{" "}
+            إجمالي المرتب الشهري:{" "}
             <span className="num font-semibold">{formatEGP(reference)}</span>
           </span>
           <span className="text-muted">
