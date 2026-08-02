@@ -278,13 +278,13 @@ export function AttendanceDay({
         </div>
       ) : (
         <div className="card overflow-x-auto">
-          <table className="tbl">
+          <table className="tbl att-grid">
             <thead>
               <tr>
                 <th>الموظف</th>
                 <th>الحالة</th>
-                <th className="w-24">الساعات</th>
-                <th className="w-24">إضافي</th>
+                <th className="w-14 sm:w-24">الساعات</th>
+                <th className="w-14 sm:w-24">إضافي</th>
                 <th className="hidden lg:table-cell">وقت التسجيل</th>
               </tr>
             </thead>
@@ -293,15 +293,15 @@ export function AttendanceDay({
                 const r = rows[e.id];
                 return (
                   <tr key={e.id}>
-                    <td className="font-medium whitespace-nowrap">
+                    <td className="att-name font-medium leading-snug">
                       {e.name}
                       {r?.savedAt && (
                         <span className="text-[12px] pos mr-2">✓</span>
                       )}
                     </td>
 
-                    <td>
-                      <div className="flex flex-wrap gap-1">
+                    <td className="att-status">
+                      <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap">
                         {QUICK.map((q) => {
                           const active =
                             r?.status === q.status &&
@@ -314,7 +314,7 @@ export function AttendanceDay({
                               key={q.label}
                               onClick={() => setQuick(e.id, q)}
                               disabled={r?.saving || !canEdit}
-                              className={`btn !px-2 !py-1 text-[13px] ${
+                              className={`btn !px-1.5 !py-1.5 text-[13px] w-full sm:w-auto sm:!px-2 sm:!py-1 ${
                                 active ? "btn-primary" : ""
                               }`}
                             >
@@ -330,7 +330,7 @@ export function AttendanceDay({
                       )}
                     </td>
 
-                    <td>
+                    <td className="att-num" data-label="ساعات">
                       <input
                         type="number"
                         min="0"
@@ -356,7 +356,7 @@ export function AttendanceDay({
                       />
                     </td>
 
-                    <td>
+                    <td className="att-num" data-label="إضافي">
                       <input
                         type="number"
                         min="0"

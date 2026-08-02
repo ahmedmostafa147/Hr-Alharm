@@ -317,3 +317,54 @@ body {
     display: none !important;
   }
 }
+
+/* ===== شبكة الحضور على الموبايل =====
+   شكل الجدول بيضيّق عمود الحالة لدرجة إن «بدون إذن» تتقص وتتقري
+   «بدون» — وده خطر، لأنها ممكن تتلخبط مع «بإذن» وخصمهم مختلف.
+   فبنكسر الجدول لكروت: كل عامل كارت، والأزرار تاخد عرض الشاشة كله. */
+@media (max-width: 639px) {
+  .att-grid thead {
+    display: none;
+  }
+  .att-grid,
+  .att-grid tbody,
+  .att-grid tr,
+  .att-grid td {
+    display: block;
+    width: 100%;
+  }
+  .att-grid tr {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 12px;
+  }
+  .att-grid tr:hover {
+    background: none;
+  }
+  .att-grid td {
+    border: 0;
+    padding: 0;
+  }
+  .att-grid .att-name {
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .att-grid .att-status {
+    margin-bottom: 8px;
+  }
+  /* الساعات والإضافي جنب بعض بعرض النص، وكل واحدة عليها اسمها */
+  .att-grid .att-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: calc(50% - 4px);
+  }
+  .att-grid .att-num::before {
+    content: attr(data-label);
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .att-grid .att-num + .att-num {
+    margin-inline-start: 8px;
+  }
+}
