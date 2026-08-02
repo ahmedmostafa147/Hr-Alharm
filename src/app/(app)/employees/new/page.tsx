@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { requireUser } from "@/lib/supabase/server";
+import { ViewerNote } from "@/components/viewer-note";
 import { EmployeeForm } from "../employee-form";
 import { todayISO } from "@/lib/dates";
 
-export default function NewEmployeePage() {
+export default async function NewEmployeePage() {
+  const { isEditor } = await requireUser();
+
   return (
     <div className="grid gap-3 max-w-xl">
       <div className="flex items-center gap-2">
@@ -13,12 +17,16 @@ export default function NewEmployeePage() {
       </div>
 
       <div className="card p-4">
-        <EmployeeForm mode="create" defaultStartDate={todayISO()} />
+        {isEditor ? (
+          <EmployeeForm mode="create" defaultStartDate={todayISO()} />
+        ) : (
+          <ViewerNote what="إضافة موظف" />
+        )}
       </div>
 
       <p className="text-[13px] text-muted">
-        بعد ما تحفظ هتقدر تحدد مكوّنات المرتب (أساسي، بدل وجبة، بدل
-        انتقالات…) من صفحة الموظف.
+        بعد ما تحفظ هتقدر تحدد مكوّنات المرتب (أساسي، بدل وجبة، بدل انتقالات…)
+        من صفحة الموظف.
       </p>
     </div>
   );

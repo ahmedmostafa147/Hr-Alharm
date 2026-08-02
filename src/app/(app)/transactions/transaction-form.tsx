@@ -195,9 +195,7 @@ export function TransactionForm({
 
           {capCheck.exceedsCap ? (
             <>
-              <p className="neg font-semibold mb-1">
-                تجاوز سقف السلفة
-              </p>
+              <p className="neg font-semibold mb-1">تجاوز سقف السلفة</p>
               <p className="mb-2">
                 الجزء اللي هيبقى سلفة فعلية:{" "}
                 <span className="num neg font-medium">
@@ -221,9 +219,7 @@ export function TransactionForm({
             capCheck.cappedPortion > 0n && (
               <p className="text-muted">
                 الجزء اللي هيبقى سلفة:{" "}
-                <span className="num">
-                  {formatEGP(capCheck.cappedPortion)}
-                </span>{" "}
+                <span className="num">{formatEGP(capCheck.cappedPortion)}</span>{" "}
                 — تحت السقف ({formatEGP(capCheck.cap)}).
               </p>
             )

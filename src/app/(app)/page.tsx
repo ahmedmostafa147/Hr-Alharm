@@ -12,7 +12,7 @@ function today(): string {
 }
 
 export default async function Dashboard() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
   const standardWorkingDays = settingBig(settings, "standard_working_days");
 
@@ -81,7 +81,9 @@ export default async function Dashboard() {
   const openingDone = (openingRes.count ?? 0) > 0;
   const topDebtors = [...balances]
     .filter((b) => toBigInt(b.balance ?? 0) < 0n)
-    .sort((a, b) => (toBigInt(a.balance ?? 0) < toBigInt(b.balance ?? 0) ? -1 : 1))
+    .sort((a, b) =>
+      toBigInt(a.balance ?? 0) < toBigInt(b.balance ?? 0) ? -1 : 1,
+    )
     .slice(0, 5);
 
   return (
@@ -134,7 +136,10 @@ export default async function Dashboard() {
           <h2 className="text-[13px] font-semibold text-muted mb-1">
             مرتب الشهر التقديري
           </h2>
-          <Money value={estimatedPayroll} className="!text-[22px] font-semibold" />
+          <Money
+            value={estimatedPayroll}
+            className="!text-[22px] font-semibold"
+          />
         </section>
       </div>
 
@@ -170,9 +175,11 @@ export default async function Dashboard() {
           <p className="text-[14px] text-muted mb-3">
             مفيش موظفين لسه. ابدأ بإضافة العمال.
           </p>
-          <Link href="/employees/new" className="btn btn-primary">
-            إضافة موظف
-          </Link>
+          {isEditor && (
+            <Link href="/employees/new" className="btn btn-primary">
+              إضافة موظف
+            </Link>
+          )}
         </div>
       )}
     </div>

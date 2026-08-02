@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -20,7 +20,10 @@ export async function saveSettlementDraft(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const employeeId = String(fd.get("employee_id") ?? "");
   const lastDay = String(fd.get("last_working_day") ?? "");
@@ -50,7 +53,8 @@ export async function saveSettlementDraft(
     } catch (e) {
       return { error: e instanceof MoneyError ? e.message : "مبلغ غير صالح" };
     }
-    if (amount <= 0n) return { error: `مبلغ البند «${label}» لازم يكون أكبر من صفر` };
+    if (amount <= 0n)
+      return { error: `مبلغ البند «${label}» لازم يكون أكبر من صفر` };
 
     items.push({
       label,
@@ -114,7 +118,10 @@ export async function finalizeSettlement(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const settlementId = String(fd.get("settlement_id") ?? "");
   const employeeId = String(fd.get("employee_id") ?? "");

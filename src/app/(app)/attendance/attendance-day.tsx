@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import {
-  queueAttendance,
-  flushPending,
-  pendingCount,
-} from "@/lib/offline";
+import { queueAttendance, flushPending, pendingCount } from "@/lib/offline";
 import { STATUS_LABEL } from "@/lib/ledger";
 import { formatDateTime, toISODate, fromISODate } from "@/lib/dates";
 import type { AttendanceStatus } from "@/lib/supabase/database.types";
@@ -61,6 +57,7 @@ export function AttendanceDay({
   existing,
   standardShiftHours,
   recordedBy,
+  canEdit,
 }: {
   date: string;
   weekdayName: string;
@@ -70,6 +67,9 @@ export function AttendanceDay({
   existing: Existing[];
   standardShiftHours: number;
   recordedBy: string;
+  /** المشاهد لازم يتمنع من هنا كمان: التسجيل بيعدّي على طابور
+      أوفلاين، فلو سابناه يدوس كان هيتراكم ومايترفعش أبدًا. */
+  canEdit: boolean;
 }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -138,9 +138,19 @@ export function AttendanceDay({
       hours: number,
       overtime: number,
     ) => {
+      // خط الدفاع الأخير: من غيره تسجيل المشاهد بيتحط في طابور الأوفلاين
+      // ويفضل يحاول يترفع وترفضه الـ RLS في كل مرة من غير ما حد ياخد باله.
+      if (!canEdit) return;
+
       setRows((r) => ({
         ...r,
-        [employeeId]: { ...r[employeeId], status, hours, overtime, saving: true },
+        [employeeId]: {
+          ...r[employeeId],
+          status,
+          hours,
+          overtime,
+          saving: true,
+        },
       }));
 
       // المحلي الأول — لو النت قطع التسجيل مش هيضيع
@@ -161,7 +171,7 @@ export function AttendanceDay({
         [employeeId]: { ...r[employeeId], saving: false, savedAt: Date.now() },
       }));
     },
-    [date, recordedBy, refreshPending, sync],
+    [canEdit, date, recordedBy, refreshPending, sync],
   );
 
   const setQuick = (employeeId: string, q: (typeof QUICK)[number]) => {
@@ -252,12 +262,14 @@ export function AttendanceDay({
         )}
         {syncError && <span className="neg">خطأ مزامنة: {syncError}</span>}
 
-        <button
-          className="btn !py-1 !px-2 text-[13px] mr-auto"
-          onClick={markAllPresent}
-        >
-          علّم الباقي حاضر
-        </button>
+        {canEdit && (
+          <button
+            className="btn !py-1 !px-2 text-[13px] mr-auto"
+            onClick={markAllPresent}
+          >
+            علّم الباقي حاضر
+          </button>
+        )}
       </div>
 
       {employees.length === 0 ? (
@@ -301,7 +313,7 @@ export function AttendanceDay({
                             <button
                               key={q.label}
                               onClick={() => setQuick(e.id, q)}
-                              disabled={r?.saving}
+                              disabled={r?.saving || !canEdit}
                               className={`btn !px-2 !py-1 text-[13px] ${
                                 active ? "btn-primary" : ""
                               }`}
@@ -325,11 +337,14 @@ export function AttendanceDay({
                         max="24"
                         step="0.25"
                         value={r?.hours ?? 0}
-                        disabled={!r?.status}
+                        disabled={!r?.status || !canEdit}
                         onChange={(ev) =>
                           setRows((s) => ({
                             ...s,
-                            [e.id]: { ...s[e.id], hours: Number(ev.target.value) },
+                            [e.id]: {
+                              ...s[e.id],
+                              hours: Number(ev.target.value),
+                            },
                           }))
                         }
                         onBlur={() =>
@@ -348,7 +363,7 @@ export function AttendanceDay({
                         max="24"
                         step="0.25"
                         value={r?.overtime ?? 0}
-                        disabled={!r?.status}
+                        disabled={!r?.status || !canEdit}
                         onChange={(ev) =>
                           setRows((s) => ({
                             ...s,

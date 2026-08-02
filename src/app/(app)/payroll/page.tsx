@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
@@ -17,7 +18,7 @@ export default async function PayrollPage(props: {
   const year = Number(sp.year) || now.getFullYear();
   const month = Number(sp.month) || now.getMonth() + 1;
 
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
 
   const [{ data: run }, { data: preview, error: previewError }] =
     await Promise.all([
@@ -108,16 +109,16 @@ export default async function PayrollPage(props: {
           <span className="font-semibold pos">الشهر ده مقفول.</span>{" "}
           <span className="text-muted">
             اتقفل بواسطة {run.finalized_by} في{" "}
-            {formatDateTime(run.finalized_at)}. الأرقام دي snapshot متسجل
-            وقت الإقفال ومش بيتغير لو عدّلت المرتبات دلوقتي.
+            {formatDateTime(run.finalized_at)}. الأرقام دي snapshot متسجل وقت
+            الإقفال ومش بيتغير لو عدّلت المرتبات دلوقتي.
           </span>
         </div>
       ) : (
         <div className="card p-3 text-[14px]">
           <span className="font-semibold">معاينة.</span>{" "}
           <span className="text-muted">
-            لسه ما اتقيدش حاجة في حسابات العمال. راجع الأرقام الأول، وبعدين
-            اقفل من تحت.
+            لسه ما اتقيدش حاجة في حسابات العمال. راجع الأرقام الأول، وبعدين اقفل
+            من تحت.
           </span>
         </div>
       )}
@@ -245,20 +246,24 @@ export default async function PayrollPage(props: {
               <h2 className="text-[13px] font-semibold text-muted mb-2">
                 إقفال الشهر
               </h2>
-              <FinalizeForm
-                month={month}
-                year={year}
-                monthLabel={monthLabel(year, month)}
-                employeeCount={rows.length}
-              />
+              {isEditor ? (
+                <FinalizeForm
+                  month={month}
+                  year={year}
+                  monthLabel={monthLabel(year, month)}
+                  employeeCount={rows.length}
+                />
+              ) : (
+                <ViewerNote what="إقفال الشهر" />
+              )}
             </section>
           )}
         </>
       )}
 
       <p className="text-[13px] text-muted">
-        «المقترح صرفه» = الرصيد بعد الإقفال ناقص قسط التقسيط لو فيه خطة
-        سارية. ده اقتراح بس — الصرف الفعلي بتسجله من شاشة الحركات.
+        «المقترح صرفه» = الرصيد بعد الإقفال ناقص قسط التقسيط لو فيه خطة سارية.
+        ده اقتراح بس — الصرف الفعلي بتسجله من شاشة الحركات.
       </p>
     </div>
   );

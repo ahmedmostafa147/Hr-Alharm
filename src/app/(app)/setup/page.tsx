@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/dates";
 import { OpeningBalancesForm } from "./opening-balances-form";
@@ -6,7 +7,7 @@ import { OpeningBalancesForm } from "./opening-balances-form";
 export const dynamic = "force-dynamic";
 
 export default async function SetupPage() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
 
   const [{ data: employees }, { data: openings }] = await Promise.all([
     supabase
@@ -38,18 +39,16 @@ export default async function SetupPage() {
       </div>
 
       <div className="card p-4 text-[14px]">
-        <p className="font-semibold mb-2">
-          دي أخطر خطوة في النظام كله.
-        </p>
+        <p className="font-semibold mb-2">دي أخطر خطوة في النظام كله.</p>
         <p className="text-muted mb-2">
           قبل ما تستخدم النظام، المصنع غالبًا ماسك فلوس لبعض العمال، وبعضهم
-          عليهم سلف. الأرقام دي لازم تتسجل هنا مرة واحدة عشان الحسابات تبدأ
-          صح — من غيرها كل الأرصدة هتبدأ من صفر والنظام هيبقى غلط من أول يوم.
+          عليهم سلف. الأرقام دي لازم تتسجل هنا مرة واحدة عشان الحسابات تبدأ صح —
+          من غيرها كل الأرصدة هتبدأ من صفر والنظام هيبقى غلط من أول يوم.
         </p>
         <p className="text-muted">
-          اكتب مبالغ موجبة في الخانتين — العمود هو اللي بيحدد الاتجاه. لو
-          العامل ماسك ليه فلوس وعليه سلفة في نفس الوقت، اكتب الاتنين والنظام
-          هيحسب الصافي.
+          اكتب مبالغ موجبة في الخانتين — العمود هو اللي بيحدد الاتجاه. لو العامل
+          ماسك ليه فلوس وعليه سلفة في نفس الوقت، اكتب الاتنين والنظام هيحسب
+          الصافي.
         </p>
       </div>
 
@@ -58,12 +57,16 @@ export default async function SetupPage() {
           <p className="text-muted mb-3">
             لازم تضيف الموظفين الأول قبل ما تدخل أرصدتهم.
           </p>
-          <Link href="/employees/new" className="btn btn-primary">
-            إضافة موظف
-          </Link>
+          {isEditor && (
+            <Link href="/employees/new" className="btn btn-primary">
+              إضافة موظف
+            </Link>
+          )}
         </div>
-      ) : (
+      ) : isEditor ? (
         <OpeningBalancesForm employees={rows} today={todayISO()} />
+      ) : (
+        <ViewerNote what="تسجيل الأرصدة الافتتاحية" />
       )}
     </div>
   );

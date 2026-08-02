@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { SETTING_DEFAULTS } from "@/lib/settings";
 
 export interface FormState {
@@ -23,7 +23,10 @@ export async function updateSettings(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const rows: { key: string; value: string; updated_by: string }[] = [];
 
@@ -77,7 +80,10 @@ export async function saveComponentType(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const id = String(fd.get("id") ?? "").trim();
   const name = String(fd.get("name") ?? "").trim();
@@ -125,7 +131,10 @@ export async function saveComponentType(
 }
 
 export async function toggleComponentType(fd: FormData) {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return;
+  }
   const id = String(fd.get("id") ?? "");
   const active = String(fd.get("active") ?? "") === "true";
   if (!id) return;

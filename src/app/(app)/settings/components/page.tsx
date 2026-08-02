@@ -1,13 +1,18 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
-import { loadComponentTypes, ACCRUAL_LABEL, ACCRUAL_UNIT } from "@/lib/employees";
+import {
+  loadComponentTypes,
+  ACCRUAL_LABEL,
+  ACCRUAL_UNIT,
+} from "@/lib/employees";
 import { toggleComponentType } from "../actions";
 import { ComponentTypeForm } from "./component-type-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function ComponentTypesPage() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
 
   const [active, all] = await Promise.all([
     loadComponentTypes(supabase, false),
@@ -64,22 +69,24 @@ export default async function ComponentTypesPage() {
                   <td>{t.isBasic ? "نعم" : "—"}</td>
                   <td>{t.countsTowardAdvanceCap ? "نعم" : "لأ"}</td>
                   <td className="w-24">
-                    <form action={toggleComponentType}>
-                      <input type="hidden" name="id" value={t.id} />
-                      <input type="hidden" name="active" value="false" />
-                      <button
-                        className="btn !px-2 !py-0.5 text-[13px]"
-                        type="submit"
-                        disabled={t.isBasic}
-                        title={
-                          t.isBasic
-                            ? "ماينفعش تعطّل الأساسي"
-                            : "تعطيل المكوّن"
-                        }
-                      >
-                        تعطيل
-                      </button>
-                    </form>
+                    {isEditor && (
+                      <form action={toggleComponentType}>
+                        <input type="hidden" name="id" value={t.id} />
+                        <input type="hidden" name="active" value="false" />
+                        <button
+                          className="btn !px-2 !py-0.5 text-[13px]"
+                          type="submit"
+                          disabled={t.isBasic}
+                          title={
+                            t.isBasic
+                              ? "ماينفعش تعطّل الأساسي"
+                              : "تعطيل المكوّن"
+                          }
+                        >
+                          تعطيل
+                        </button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -100,16 +107,18 @@ export default async function ComponentTypesPage() {
                   <td className="text-muted">{t.name}</td>
                   <td className="text-muted">{ACCRUAL_LABEL[t.accrual]}</td>
                   <td className="w-24">
-                    <form action={toggleComponentType}>
-                      <input type="hidden" name="id" value={t.id} />
-                      <input type="hidden" name="active" value="true" />
-                      <button
-                        className="btn !px-2 !py-0.5 text-[13px]"
-                        type="submit"
-                      >
-                        تفعيل
-                      </button>
-                    </form>
+                    {isEditor && (
+                      <form action={toggleComponentType}>
+                        <input type="hidden" name="id" value={t.id} />
+                        <input type="hidden" name="active" value="true" />
+                        <button
+                          className="btn !px-2 !py-0.5 text-[13px]"
+                          type="submit"
+                        >
+                          تفعيل
+                        </button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -122,7 +131,11 @@ export default async function ComponentTypesPage() {
         <h2 className="text-[13px] font-semibold text-muted mb-3">
           إضافة مكوّن جديد
         </h2>
-        <ComponentTypeForm nextSortOrder={all.length + 1} />
+        {isEditor ? (
+          <ComponentTypeForm nextSortOrder={all.length + 1} />
+        ) : (
+          <ViewerNote what="إضافة مكوّن مرتب" />
+        )}
       </section>
     </div>
   );

@@ -59,7 +59,9 @@ export function LedgerTable({
               <td className="num !text-start whitespace-nowrap">
                 {formatDate(row.entry_date)}
               </td>
-              <td className="whitespace-nowrap">{ENTRY_LABEL[row.entry_type]}</td>
+              <td className="whitespace-nowrap">
+                {ENTRY_LABEL[row.entry_type]}
+              </td>
               <td>
                 <span className={row.is_voided ? "voided" : ""}>
                   {row.description ?? "—"}

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 
 export interface FormState {
@@ -17,7 +17,10 @@ export async function createBonusBatch(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const description = String(fd.get("description") ?? "").trim();
   const entryDate = String(fd.get("entry_date") ?? "");
@@ -65,7 +68,10 @@ export async function voidBonusBatch(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const batchId = String(fd.get("batch_id") ?? "");
   const reason = String(fd.get("reason") ?? "").trim();

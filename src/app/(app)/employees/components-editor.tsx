@@ -6,7 +6,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { saveComponents, type FormState } from "./actions";
 import { formatEGP, parseEGPSafe, percentOf } from "@/lib/money";
 import { referenceSalary, type SalaryComponent } from "@/lib/ledger";
-import { ACCRUAL_LABEL, ACCRUAL_UNIT, type ComponentType } from "@/lib/employees";
+import {
+  ACCRUAL_LABEL,
+  ACCRUAL_UNIT,
+  type ComponentType,
+} from "@/lib/employees";
 
 export function ComponentsEditor({
   employeeId,

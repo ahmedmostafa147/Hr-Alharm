@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 import { signedAmount, type EntryType } from "@/lib/ledger";
 
@@ -21,7 +21,10 @@ export async function recordEntry(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const employeeId = String(fd.get("employee_id") ?? "");
   const type = String(fd.get("entry_type") ?? "") as EntryType;
@@ -64,7 +67,10 @@ export async function voidEntry(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const id = String(fd.get("id") ?? "");
   const reason = String(fd.get("reason") ?? "").trim();
@@ -95,7 +101,10 @@ export async function createRepaymentPlan(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const employeeId = String(fd.get("employee_id") ?? "");
   const months = Number(fd.get("months") ?? 0);
@@ -133,7 +142,10 @@ export async function createRepaymentPlan(
 }
 
 export async function cancelRepaymentPlan(fd: FormData) {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return;
+  }
   const id = String(fd.get("id") ?? "");
   if (!id) return;
 

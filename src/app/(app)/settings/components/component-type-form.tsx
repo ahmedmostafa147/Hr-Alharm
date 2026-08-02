@@ -4,7 +4,11 @@ import { useActionState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { saveComponentType, type FormState } from "../actions";
 
-export function ComponentTypeForm({ nextSortOrder }: { nextSortOrder: number }) {
+export function ComponentTypeForm({
+  nextSortOrder,
+}: {
+  nextSortOrder: number;
+}) {
   const [state, formAction] = useActionState<FormState, FormData>(
     saveComponentType,
     {},

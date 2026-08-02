@@ -31,9 +31,7 @@ export function VoidBatchButton({
   return (
     <form action={formAction} className="grid gap-1.5 min-w-56">
       <input type="hidden" name="batch_id" value={batchId} />
-      <p className="text-[12px] neg">
-        هيتلغي {count} حركة مرة واحدة.
-      </p>
+      <p className="text-[12px] neg">هيتلغي {count} حركة مرة واحدة.</p>
       <input
         name="reason"
         required

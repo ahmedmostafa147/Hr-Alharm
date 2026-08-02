@@ -47,7 +47,13 @@ function useIsActive() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function Nav({ userName }: { userName: string }) {
+export function Nav({
+  userName,
+  isEditor,
+}: {
+  userName: string;
+  isEditor: boolean;
+}) {
   const isActive = useIsActive();
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -102,8 +108,18 @@ export function Nav({ userName }: { userName: string }) {
               ))}
             </nav>
 
-            <span className="text-[13px] text-muted shrink-0 ms-auto sm:ms-0 truncate max-w-[45vw] sm:max-w-none">
-              {userName}
+            <span className="shrink-0 ms-auto sm:ms-0 flex items-center gap-1.5 min-w-0">
+              <span className="text-[13px] text-muted truncate max-w-[32vw] sm:max-w-none">
+                {userName}
+              </span>
+              {!isEditor && (
+                <span
+                  title="حسابك للاطلاع بس"
+                  className="text-[11px] text-gold border border-gold/50 rounded px-1.5 py-0.5 whitespace-nowrap"
+                >
+                  اطلاع
+                </span>
+              )}
             </span>
             <form action={signOut} className="shrink-0">
               <button className="btn !px-2 !py-1 text-[13px]" type="submit">

@@ -192,8 +192,8 @@ export default async function PayslipPage(props: {
       </article>
 
       <p className="no-print text-[13px] text-muted">
-        كل أرقام القسيمة دي snapshot اتسجل وقت إقفال الشهر — مش بيتغير لو
-        اتعدّل مرتب العامل بعد كده.
+        كل أرقام القسيمة دي snapshot اتسجل وقت إقفال الشهر — مش بيتغير لو اتعدّل
+        مرتب العامل بعد كده.
       </p>
     </div>
   );

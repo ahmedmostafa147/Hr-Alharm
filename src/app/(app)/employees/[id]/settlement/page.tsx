@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
+import { ViewerNote } from "@/components/viewer-note";
 import { orThrow } from "@/lib/db";
 import { loadBalance } from "@/lib/employees";
 import { todayISO } from "@/lib/dates";
@@ -17,7 +18,7 @@ export default async function SettlementPage(props: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await props.params;
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
 
   const [{ data: employee }, balance, { data: draft }] = await Promise.all([
     supabase
@@ -88,24 +89,28 @@ export default async function SettlementPage(props: {
 
       <div className="card p-3 text-[13px] text-muted">
         التصفية بتقفل حساب العامل على صفر بالظبط: بتقيّد مرتب الفترة والبنود
-        اللي تضيفها، وبعدين بتسجّل الصرفية (أو التحصيل) اللي بتساوي الباقي.
-        لو الحساب ما قفلش على صفر لأي سبب، العملية كلها بترجع وماتتسجلش.
+        اللي تضيفها، وبعدين بتسجّل الصرفية (أو التحصيل) اللي بتساوي الباقي. لو
+        الحساب ما قفلش على صفر لأي سبب، العملية كلها بترجع وماتتسجلش.
       </div>
 
-      <SettlementForm
-        employeeId={id}
-        employeeName={employee.name}
-        balance={balance.toString()}
-        computedSalary={String(computed ?? 0)}
-        draftId={draft?.id ?? null}
-        defaultLastDay={lastDay}
-        defaultReason={draft?.reason ?? ""}
-        defaultItems={storedItems.map((it) => ({
-          label: String(it.label ?? ""),
-          amount: (Math.abs(Number(it.amount ?? 0)) / 100).toFixed(2),
-          sign: Number(it.amount ?? 0) < 0 ? ("-" as const) : ("+" as const),
-        }))}
-      />
+      {isEditor ? (
+        <SettlementForm
+          employeeId={id}
+          employeeName={employee.name}
+          balance={balance.toString()}
+          computedSalary={String(computed ?? 0)}
+          draftId={draft?.id ?? null}
+          defaultLastDay={lastDay}
+          defaultReason={draft?.reason ?? ""}
+          defaultItems={storedItems.map((it) => ({
+            label: String(it.label ?? ""),
+            amount: (Math.abs(Number(it.amount ?? 0)) / 100).toFixed(2),
+            sign: Number(it.amount ?? 0) < 0 ? ("-" as const) : ("+" as const),
+          }))}
+        />
+      ) : (
+        <ViewerNote what="تصفية العامل" />
+      )}
     </div>
   );
 }

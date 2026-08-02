@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
@@ -14,7 +15,7 @@ import { cancelRepaymentPlan } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function TransactionsPage() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
   const workingDays = settingBig(settings, "standard_working_days");
   const capPercent = settingBig(settings, "advance_cap_percent");
@@ -26,28 +27,28 @@ export default async function TransactionsPage() {
     { data: entries },
     { data: plans },
   ] = await Promise.all([
-      supabase
-        .from("employees")
-        .select("id, name")
-        .eq("is_active", true)
-        .order("name"),
-      loadAllComponents(supabase),
-      loadBalances(supabase),
-      supabase
-        .from("ledger_entries")
-        .select(
-          "id, employee_id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, employees(name)",
-        )
-        .order("recorded_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("repayment_plans")
-        .select(
-          "id, total_amount, monthly_amount, months, start_month, employees(name)",
-        )
-        .eq("status", "active")
-        .order("start_month", { ascending: false }),
-    ]);
+    supabase
+      .from("employees")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name"),
+    loadAllComponents(supabase),
+    loadBalances(supabase),
+    supabase
+      .from("ledger_entries")
+      .select(
+        "id, employee_id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, employees(name)",
+      )
+      .order("recorded_at", { ascending: false })
+      .limit(50),
+    supabase
+      .from("repayment_plans")
+      .select(
+        "id, total_amount, monthly_amount, months, start_month, employees(name)",
+      )
+      .eq("status", "active")
+      .order("start_month", { ascending: false }),
+  ]);
 
   const activePlans = plans ?? [];
 
@@ -77,17 +78,20 @@ export default async function TransactionsPage() {
         {options.length === 0 ? (
           <p className="text-[14px] text-muted">
             مفيش موظفين نشطين.{" "}
-            <Link href="/employees/new" className="underline">
-              ضيف موظف
-            </Link>
-            .
+            {isEditor && (
+              <Link href="/employees/new" className="underline">
+                ضيف موظف
+              </Link>
+            )}
           </p>
-        ) : (
+        ) : isEditor ? (
           <TransactionForm
             employees={options}
             capPercent={capPercent.toString()}
             today={todayISO()}
           />
+        ) : (
+          <ViewerNote what="تسجيل حركة" />
         )}
       </section>
 
@@ -97,8 +101,8 @@ export default async function TransactionsPage() {
         </h2>
         <p className="text-[12px] text-muted mb-3">
           خطة التقسيط <span className="font-medium">مش</span> بتعمل حركة في
-          الحساب — الحساب الجاري بيسدد نفسه لوحده لما المرتب يتقيد. وظيفتها
-          إنها تحدد المبلغ المقترح صرفه للعامل وقت الدفع (المستحق − القسط).
+          الحساب — الحساب الجاري بيسدد نفسه لوحده لما المرتب يتقيد. وظيفتها إنها
+          تحدد المبلغ المقترح صرفه للعامل وقت الدفع (المستحق − القسط).
         </p>
 
         {activePlans.length > 0 && (
@@ -129,12 +133,14 @@ export default async function TransactionsPage() {
                       {formatDate(p.start_month)}
                     </td>
                     <td>
-                      <form action={cancelRepaymentPlan}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <button className="btn !px-2 !py-0.5 text-[13px]">
-                          إلغاء الخطة
-                        </button>
-                      </form>
+                      {isEditor && (
+                        <form action={cancelRepaymentPlan}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <button className="btn !px-2 !py-0.5 text-[13px]">
+                            إلغاء الخطة
+                          </button>
+                        </form>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -143,12 +149,15 @@ export default async function TransactionsPage() {
           </div>
         )}
 
-        {options.length > 0 && (
-          <RepaymentForm
-            employees={employees ?? []}
-            defaultMonth={todayISO().slice(0, 7)}
-          />
-        )}
+        {options.length > 0 &&
+          (isEditor ? (
+            <RepaymentForm
+              employees={employees ?? []}
+              defaultMonth={todayISO().slice(0, 7)}
+            />
+          ) : (
+            <ViewerNote what="خطة تقسيط" />
+          ))}
       </section>
 
       <section className="card overflow-hidden">
@@ -214,7 +223,11 @@ export default async function TransactionsPage() {
                       <br />
                       {formatDateTime(e.recorded_at)}
                     </td>
-                    <td>{!e.is_voided && <VoidButton entryId={e.id} />}</td>
+                    <td>
+                      {isEditor && !e.is_voided && (
+                        <VoidButton entryId={e.id} />
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -224,8 +237,8 @@ export default async function TransactionsPage() {
       </section>
 
       <p className="text-[13px] text-muted">
-        مفيش حذف في النظام. الإلغاء بيسيب الحركة ظاهرة مشطوبة بسببها وبيشيلها
-        من الرصيد — عشان كشف الحساب يفضل قابل للتصديق قدام العامل.
+        مفيش حذف في النظام. الإلغاء بيسيب الحركة ظاهرة مشطوبة بسببها وبيشيلها من
+        الرصيد — عشان كشف الحساب يفضل قابل للتصديق قدام العامل.
       </p>
     </div>
   );

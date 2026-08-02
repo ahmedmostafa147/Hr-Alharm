@@ -103,12 +103,10 @@ export function SettlementForm({
         </div>
 
         <fieldset className="border-t border-line pt-3">
-          <legend className="text-[13px] font-semibold mb-2">
-            بنود يدوية
-          </legend>
+          <legend className="text-[13px] font-semibold mb-2">بنود يدوية</legend>
           <p className="text-[12px] text-muted mb-2">
-            مكافأة نهاية خدمة، رصيد إجازات، خصم عهدة… أي حاجة النظام
-            مابيحسبهاش لوحده.
+            مكافأة نهاية خدمة، رصيد إجازات، خصم عهدة… أي حاجة النظام مابيحسبهاش
+            لوحده.
           </p>
 
           <div className="grid gap-2">
@@ -175,7 +173,9 @@ export function SettlementForm({
         {draftState.ok && <p className="text-[13px] pos">{draftState.ok}</p>}
 
         <div>
-          <SubmitButton className="btn">حفظ المسوّدة وإعادة الحساب</SubmitButton>
+          <SubmitButton className="btn">
+            حفظ المسوّدة وإعادة الحساب
+          </SubmitButton>
         </div>
       </form>
 
@@ -191,7 +191,11 @@ export function SettlementForm({
               <td className="money">
                 <span
                   className={
-                    currentBalance > 0n ? "pos" : currentBalance < 0n ? "neg" : ""
+                    currentBalance > 0n
+                      ? "pos"
+                      : currentBalance < 0n
+                        ? "neg"
+                        : ""
                   }
                 >
                   {formatEGP(currentBalance)}
@@ -252,14 +256,12 @@ export function SettlementForm({
           <span className="num font-semibold">
             {formatEGP(finalAmount < 0n ? -finalAmount : finalAmount)}
           </span>
-          ، ويتقفل حساب <span className="font-semibold">{employeeName}</span> على
-          صفر ويتأرشف.{" "}
+          ، ويتقفل حساب <span className="font-semibold">{employeeName}</span>{" "}
+          على صفر ويتأرشف.{" "}
           <span className="neg font-semibold">مفيش رجوع بعد كده.</span>
         </p>
 
-        {!draftId && (
-          <p className="text-[13px] neg">احفظ المسوّدة الأول.</p>
-        )}
+        {!draftId && <p className="text-[13px] neg">احفظ المسوّدة الأول.</p>}
 
         <div className="flex items-end gap-2 flex-wrap">
           <div>

@@ -27,18 +27,21 @@ export type Database = {
           created_at: string
           display_name: string
           email: string
+          role: string
           user_id: string
         }
         Insert: {
           created_at?: string
           display_name: string
           email: string
+          role?: string
           user_id: string
         }
         Update: {
           created_at?: string
           display_name?: string
           email?: string
+          role?: string
           user_id?: string
         }
         Relationships: []
@@ -633,6 +636,7 @@ export type Database = {
     }
     Functions: {
       is_app_user: { Args: never; Returns: boolean }
+      is_editor: { Args: never; Returns: boolean }
       create_bonus_batch: {
         Args: {
           p_description: string

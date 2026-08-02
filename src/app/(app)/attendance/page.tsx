@@ -14,7 +14,7 @@ export default async function AttendancePage(props: {
     ? sp.date!
     : todayISO();
 
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
 
   const [{ data: employees }, { data: existing }] = await Promise.all([
@@ -25,7 +25,9 @@ export default async function AttendancePage(props: {
       .order("name"),
     supabase
       .from("attendance")
-      .select("employee_id, status, hours_worked, overtime_hours, note, recorded_by, recorded_at")
+      .select(
+        "employee_id, status, hours_worked, overtime_hours, note, recorded_by, recorded_at",
+      )
       .eq("date", date),
   ]);
 
@@ -58,6 +60,7 @@ export default async function AttendancePage(props: {
         }))}
         standardShiftHours={Number(settings.standard_shift_hours || 8)}
         recordedBy={user.email ?? ""}
+        canEdit={isEditor}
       />
     </div>
   );

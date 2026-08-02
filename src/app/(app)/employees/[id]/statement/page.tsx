@@ -28,7 +28,9 @@ export default async function StatementPage(props: {
   const [{ data: employee }, { data: allEntries }] = await Promise.all([
     supabase
       .from("employees")
-      .select("id, name, job_title, national_id, phone, start_date, end_date, is_active")
+      .select(
+        "id, name, job_title, national_id, phone, start_date, end_date, is_active",
+      )
       .eq("id", id)
       .maybeSingle(),
     supabase
@@ -51,9 +53,7 @@ export default async function StatementPage(props: {
 
   // الحركات قبل بداية الفترة بتتجمّع في «رصيد ما قبل الفترة» عشان
   // الرصيد الجاري يفضل صح حتى لو الكشف بيبدأ من نص السجل
-  const before = fromDate
-    ? entries.filter((e) => e.entry_date < fromDate)
-    : [];
+  const before = fromDate ? entries.filter((e) => e.entry_date < fromDate) : [];
   const rows: LedgerRow[] = fromDate
     ? entries.filter((e) => e.entry_date >= fromDate)
     : entries;
@@ -151,23 +151,28 @@ export default async function StatementPage(props: {
           </div>
           <div className="flex gap-2">
             <dt className="text-muted">تاريخ البداية:</dt>
-            <dd className="num !text-start">{formatDate(employee.start_date)}</dd>
+            <dd className="num !text-start">
+              {formatDate(employee.start_date)}
+            </dd>
           </div>
         </dl>
 
         {openingBalance !== 0n && (
           <p className="text-[14px] mb-2">
             رصيد ما قبل الفترة:{" "}
-            <Money value={openingBalance} signed tone className="font-semibold" />
+            <Money
+              value={openingBalance}
+              signed
+              tone
+              className="font-semibold"
+            />
           </p>
         )}
 
         <LedgerTable rows={rows} openingBalance={openingBalance} />
 
         <div className="mt-4 pt-3 border-t-2 border-ink flex items-center justify-between gap-4 flex-wrap avoid-break">
-          <span className="text-[15px] font-semibold">
-            الرصيد النهائي
-          </span>
+          <span className="text-[15px] font-semibold">الرصيد النهائي</span>
           <div className="text-start">
             <Money
               value={closingBalance}

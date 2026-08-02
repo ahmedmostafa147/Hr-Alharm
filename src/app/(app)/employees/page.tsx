@@ -14,7 +14,7 @@ export default async function EmployeesPage(props: {
   const { show } = await props.searchParams;
   const showArchived = show === "archived";
 
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
   const workingDays = settingBig(settings, "standard_working_days");
 
@@ -46,9 +46,11 @@ export default async function EmployeesPage(props: {
           >
             {showArchived ? "النشطين" : "المؤرشفين"}
           </Link>
-          <Link href="/employees/new" className="btn btn-primary text-[14px]">
-            + موظف جديد
-          </Link>
+          {isEditor && (
+            <Link href="/employees/new" className="btn btn-primary text-[14px]">
+              + موظف جديد
+            </Link>
+          )}
         </div>
       </div>
 

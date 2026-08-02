@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 
 export interface FormState {
@@ -23,7 +23,10 @@ export async function createEmployee(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const name = text(fd, "name");
   const startDate = text(fd, "start_date");
@@ -52,7 +55,10 @@ export async function updateEmployee(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
   const id = text(fd, "id");
   const name = text(fd, "name");
   if (!id) return { error: "الموظف غير محدد" };
@@ -84,7 +90,10 @@ export async function saveComponents(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
   const employeeId = text(fd, "employee_id");
   if (!employeeId) return { error: "الموظف غير محدد" };
 
@@ -143,7 +152,10 @@ export async function saveComponents(
 }
 
 export async function setEmployeeActive(fd: FormData) {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
+  if (!isEditor) {
+    return;
+  }
   const id = String(fd.get("id") ?? "");
   const active = String(fd.get("active") ?? "") === "true";
   if (!id) return;

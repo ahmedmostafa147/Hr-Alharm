@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 
 export interface FormState {
   error?: string;
@@ -18,7 +18,10 @@ export async function finalizePayroll(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const month = Number(fd.get("month"));
   const year = Number(fd.get("year"));

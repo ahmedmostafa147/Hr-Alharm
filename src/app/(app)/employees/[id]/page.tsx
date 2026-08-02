@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { LedgerTable, type LedgerRow } from "@/components/ledger-table";
@@ -26,7 +27,7 @@ export default async function EmployeePage(props: {
   const { id } = await props.params;
   const { new: isNew } = await props.searchParams;
 
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
   const workingDays = settingBig(settings, "standard_working_days");
   const capPercent = settingBig(settings, "advance_cap_percent");
@@ -81,7 +82,8 @@ export default async function EmployeePage(props: {
             {!employee.is_active && (
               <span className="text-[12px] bg-surface border border-line rounded px-2 py-0.5 text-muted">
                 مؤرشف
-                {employee.end_date && ` — خدمته انتهت ${formatDate(employee.end_date)}`}
+                {employee.end_date &&
+                  ` — خدمته انتهت ${formatDate(employee.end_date)}`}
               </span>
             )}
           </div>
@@ -154,13 +156,17 @@ export default async function EmployeePage(props: {
         <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
           مكوّنات المرتب
         </h2>
-        <ComponentsEditor
-          employeeId={id}
-          types={types}
-          current={currentValues}
-          standardWorkingDays={workingDays.toString()}
-          advanceCapPercent={capPercent.toString()}
-        />
+        {isEditor ? (
+          <ComponentsEditor
+            employeeId={id}
+            types={types}
+            current={currentValues}
+            standardWorkingDays={workingDays.toString()}
+            advanceCapPercent={capPercent.toString()}
+          />
+        ) : (
+          <ViewerNote what="تعديل مكوّنات المرتب" />
+        )}
       </section>
 
       <section className="card overflow-hidden">
@@ -181,27 +187,33 @@ export default async function EmployeePage(props: {
           بيانات الموظف
         </h2>
         <div className="p-4 max-w-xl">
-          <EmployeeForm mode="edit" employee={employee} />
+          {isEditor ? (
+            <EmployeeForm mode="edit" employee={employee} />
+          ) : (
+            <ViewerNote what="تعديل بيانات الموظف" />
+          )}
         </div>
       </section>
 
-      <section className="card p-3">
-        <h2 className="text-[13px] font-semibold text-muted mb-2">الأرشفة</h2>
-        <form action={setEmployeeActive} className="flex items-center gap-3">
-          <input type="hidden" name="id" value={id} />
-          <input
-            type="hidden"
-            name="active"
-            value={employee.is_active ? "false" : "true"}
-          />
-          <button className="btn text-[14px]" type="submit">
-            {employee.is_active ? "أرشفة الموظف" : "إرجاع الموظف للنشطين"}
-          </button>
-          <p className="text-[12px] text-muted">
-            الأرشفة بتخفيه من القوايم بس بتحتفظ بكل حركاته. مفيش حذف.
-          </p>
-        </form>
-      </section>
+      {isEditor && (
+        <section className="card p-3">
+          <h2 className="text-[13px] font-semibold text-muted mb-2">الأرشفة</h2>
+          <form action={setEmployeeActive} className="flex items-center gap-3">
+            <input type="hidden" name="id" value={id} />
+            <input
+              type="hidden"
+              name="active"
+              value={employee.is_active ? "false" : "true"}
+            />
+            <button className="btn text-[14px]" type="submit">
+              {employee.is_active ? "أرشفة الموظف" : "إرجاع الموظف للنشطين"}
+            </button>
+            <p className="text-[12px] text-muted">
+              الأرشفة بتخفيه من القوايم بس بتحتفظ بكل حركاته. مفيش حذف.
+            </p>
+          </form>
+        </section>
+      )}
     </div>
   );
 }

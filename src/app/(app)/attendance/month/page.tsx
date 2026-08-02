@@ -162,10 +162,9 @@ export default async function MonthGridPage(props: {
 
       <p className="text-[13px] text-muted">
         <span className="pos font-medium">ح</span> حاضر ·{" "}
-        <span className="pos">ن</span> نص يوم ·{" "}
-        <span className="neg">ذ</span> غياب بإذن ·{" "}
-        <span className="neg font-bold">غ</span> غياب بدون إذن · إ إجازة · ع
-        عطلة · · مش متسجل. اضغط على رقم اليوم عشان تسجّل فيه.
+        <span className="pos">ن</span> نص يوم · <span className="neg">ذ</span>{" "}
+        غياب بإذن · <span className="neg font-bold">غ</span> غياب بدون إذن · إ
+        إجازة · ع عطلة · · مش متسجل. اضغط على رقم اليوم عشان تسجّل فيه.
       </p>
     </div>
   );

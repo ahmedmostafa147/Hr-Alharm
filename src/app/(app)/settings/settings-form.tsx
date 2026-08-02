@@ -66,9 +66,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       </div>
 
       <fieldset className="grid gap-3 sm:grid-cols-2">
-        <legend className="text-[13px] font-semibold mb-2">
-          قواعد الحساب
-        </legend>
+        <legend className="text-[13px] font-semibold mb-2">قواعد الحساب</legend>
 
         <Num
           name="day_divisor"
@@ -133,9 +131,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       </fieldset>
 
       <fieldset className="grid gap-3">
-        <legend className="text-[13px] font-semibold mb-2">
-          حساب الإضافي
-        </legend>
+        <legend className="text-[13px] font-semibold mb-2">حساب الإضافي</legend>
         <div>
           <label className="label" htmlFor="overtime_mode">
             الطريقة

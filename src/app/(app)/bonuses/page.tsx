@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
@@ -9,7 +10,7 @@ import { VoidBatchButton } from "./void-batch-button";
 export const dynamic = "force-dynamic";
 
 export default async function BonusesPage() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
 
   const [{ data: employees }, { data: batches }] = await Promise.all([
     supabase
@@ -41,8 +42,10 @@ export default async function BonusesPage() {
         </h2>
         {(employees ?? []).length === 0 ? (
           <p className="text-[14px] text-muted">مفيش موظفين نشطين.</p>
-        ) : (
+        ) : isEditor ? (
           <BonusBatchForm employees={employees ?? []} today={todayISO()} />
+        ) : (
+          <ViewerNote what="تسجيل مكافآت" />
         )}
       </section>
 
@@ -99,7 +102,7 @@ export default async function BonusesPage() {
                         {b.created_by}
                       </td>
                       <td>
-                        {!b.is_voided && (
+                        {isEditor && !b.is_voided && (
                           <VoidBatchButton
                             batchId={b.id}
                             count={entries.length}
@@ -116,8 +119,7 @@ export default async function BonusesPage() {
       </section>
 
       <p className="text-[13px] text-muted">
-        إلغاء الدفعة بيلغي كل حركاتها مرة واحدة — مش محتاج تلغي كل موظف
-        لوحده.
+        إلغاء الدفعة بيلغي كل حركاتها مرة واحدة — مش محتاج تلغي كل موظف لوحده.
       </p>
     </div>
   );

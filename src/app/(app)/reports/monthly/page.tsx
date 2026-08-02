@@ -54,8 +54,12 @@ export default async function MonthlyReportPage(props: {
       overtime: t.overtime + toBigInt(r.overtime_amount),
       absence: t.absence + toBigInt(r.absence_deduction),
       net: t.net + toBigInt(r.net_earned),
-      held: t.held + (toBigInt(r.balance_after) > 0n ? toBigInt(r.balance_after) : 0n),
-      owed: t.owed + (toBigInt(r.balance_after) < 0n ? -toBigInt(r.balance_after) : 0n),
+      held:
+        t.held +
+        (toBigInt(r.balance_after) > 0n ? toBigInt(r.balance_after) : 0n),
+      owed:
+        t.owed +
+        (toBigInt(r.balance_after) < 0n ? -toBigInt(r.balance_after) : 0n),
     }),
     { gross: 0n, overtime: 0n, absence: 0n, net: 0n, held: 0n, owed: 0n },
   );
@@ -103,14 +107,18 @@ export default async function MonthlyReportPage(props: {
               <Money value={totals.net} className="!text-[22px] font-bold" />
             </div>
             <div>
-              <p className="text-[13px] text-muted">
-                فلوس محتجزة بعد الإقفال
-              </p>
-              <Money value={totals.held} className="!text-[22px] font-bold pos" />
+              <p className="text-[13px] text-muted">فلوس محتجزة بعد الإقفال</p>
+              <Money
+                value={totals.held}
+                className="!text-[22px] font-bold pos"
+              />
             </div>
             <div>
               <p className="text-[13px] text-muted">سلف قايمة بعد الإقفال</p>
-              <Money value={totals.owed} className="!text-[22px] font-bold neg" />
+              <Money
+                value={totals.owed}
+                className="!text-[22px] font-bold neg"
+              />
             </div>
           </div>
 

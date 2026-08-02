@@ -23,7 +23,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${arabic.variable} h-full antialiased`}>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${arabic.variable} h-full antialiased`}
+    >
       <body className="min-h-full">{children}</body>
     </html>
   );

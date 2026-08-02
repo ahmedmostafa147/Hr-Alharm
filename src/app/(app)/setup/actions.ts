@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/supabase/server";
+import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 
 export interface FormState {
@@ -20,7 +20,10 @@ export async function saveOpeningBalances(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const { supabase, user } = await requireUser();
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) {
+    return { error: VIEWER_BLOCKED };
+  }
 
   const entryDate = String(fd.get("entry_date") ?? "");
   if (!entryDate) return { error: "تاريخ الأرصدة الافتتاحية مطلوب" };
@@ -106,7 +109,11 @@ export async function saveOpeningBalances(
   await supabase
     .from("settings")
     .upsert(
-      { key: "opening_balances_done", value: "true", updated_by: user.email ?? "" },
+      {
+        key: "opening_balances_done",
+        value: "true",
+        updated_by: user.email ?? "",
+      },
       { onConflict: "key" },
     );
 

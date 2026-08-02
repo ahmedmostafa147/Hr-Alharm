@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { loadSettings } from "@/lib/settings";
 import { SettingsForm } from "./settings-form";
@@ -6,7 +7,7 @@ import { SettingsForm } from "./settings-form";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const { supabase } = await requireUser();
+  const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
 
   return (
@@ -24,12 +25,16 @@ export default async function SettingsPage() {
       </div>
 
       <div className="card p-4">
-        <SettingsForm settings={settings} />
+        {isEditor ? (
+          <SettingsForm settings={settings} />
+        ) : (
+          <ViewerNote what="تعديل الإعدادات" />
+        )}
       </div>
 
       <p className="text-[13px] text-muted">
-        تغيير الإعدادات دي بيأثر على الحسابات الجاية بس. الشهور المقفولة
-        أرقامها متسجلة snapshot ومش هتتغير.
+        تغيير الإعدادات دي بيأثر على الحسابات الجاية بس. الشهور المقفولة أرقامها
+        متسجلة snapshot ومش هتتغير.
       </p>
     </div>
   );
