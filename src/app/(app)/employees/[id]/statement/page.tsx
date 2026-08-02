@@ -184,9 +184,9 @@ export default async function StatementPage(props: {
             />
             <p className="text-[13px] text-muted">
               {closingBalance > 0n
-                ? "المصنع مدين للعامل بالمبلغ ده"
+                ? "مرتب مستحق للعامل بالمبلغ ده"
                 : closingBalance < 0n
-                  ? "العامل مدين للمصنع بالمبلغ ده"
+                  ? "سلفة على العامل بالمبلغ ده"
                   : "الحساب متساوي"}
             </p>
           </div>

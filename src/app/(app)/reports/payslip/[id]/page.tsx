@@ -186,7 +186,7 @@ export default async function PayslipPage(props: {
         </table>
 
         <p className="text-[12px] text-muted mt-2">
-          الرصيد الموجب معناه إن المصنع ماسك فلوس للعامل. السالب معناه سلفة لسه
+          الرصيد الموجب معناه مرتب مستحق للعامل. السالب معناه سلفة عليه لسه
           متسددتش.
         </p>
 

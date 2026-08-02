@@ -74,7 +74,7 @@ export function OpeningBalancesForm({
           <thead>
             <tr>
               <th>الموظف</th>
-              <th className="w-40">المصنع ماسك له</th>
+              <th className="w-40">مستحق للعامل</th>
               <th className="w-40">عليه سلفة</th>
               <th className="w-32">الصافي</th>
             </tr>
@@ -159,7 +159,7 @@ export function OpeningBalancesForm({
             <thead>
               <tr>
                 <th>الموظف</th>
-                <th>ماسك له</th>
+                <th>مستحق له</th>
                 <th>عليه</th>
                 <th>الصافي</th>
               </tr>
@@ -189,7 +189,7 @@ export function OpeningBalancesForm({
           </table>
 
           <p className="text-[13px]">
-            إجمالي الفلوس اللي المصنع ماسكها للعمال:{" "}
+            إجمالي المستحق للعمال:{" "}
             <span className="num font-bold pos">{formatEGP(totals.held)}</span>
             {" · "}
             إجمالي السلف القايمة:{" "}

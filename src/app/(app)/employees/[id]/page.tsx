@@ -129,7 +129,7 @@ export default async function EmployeePage(props: {
           />
           <p className="text-[12px] text-muted mt-1">
             {balance > 0n
-              ? "المصنع مدين للعامل"
+              ? "مرتب مستحق للعامل"
               : balance < 0n
                 ? "العامل عليه سلفة"
                 : "الحساب متساوي"}

@@ -36,7 +36,7 @@ export default async function Dashboard() {
 
   const balances = (balancesRes.data ?? []).filter((b) => b.is_active);
 
-  // موجب = فلوس عمال محتجزة في المصنع | سالب = سلف لسه متسددتش
+  // موجب = مستحق للعامل | سالب = سلف عليه لسه متسددتش
   let held = 0n;
   let owed = 0n;
   for (const b of balances) {
@@ -94,8 +94,8 @@ export default async function Dashboard() {
             الأرصدة الافتتاحية لسه ما اتدخلتش
           </p>
           <p className="text-[13px] text-muted mb-2">
-            لو المصنع ماسك فلوس لعمال أو عليهم سلف قبل ما تستخدم النظام، لازم
-            تدخلها الأول — من غيرها كل الأرصدة هتبدأ من صفر وهتبقى غلط.
+            لو في مستحقات لعمال أو سلف عليهم قبل ما تستخدم النظام، لازم تدخلها
+            الأول — من غيرها كل الأرصدة هتبدأ من صفر وهتبقى غلط.
           </p>
           <Link href="/setup" className="btn btn-primary text-[13px]">
             إدخال الأرصدة الافتتاحية
@@ -106,12 +106,11 @@ export default async function Dashboard() {
       {/* الرقم اللي لازم يتشاف كل يوم */}
       <section className="card p-4">
         <h2 className="text-[13px] font-semibold text-muted mb-1">
-          إجمالي فلوس العمال المحتجزة في المصنع
+          إجمالي المستحق للعمال
         </h2>
         <BigMoney value={held} tone />
         <p className="text-[13px] text-muted mt-1.5">
-          دي مسؤولية مالية حقيقية على المصنع — لو العمال طلبوها مرة واحدة لازم
-          تكون موجودة.
+          دي مستحقات فعلية للعمال — لو طلبوها مرة واحدة لازم تكون موجودة.
         </p>
       </section>
 

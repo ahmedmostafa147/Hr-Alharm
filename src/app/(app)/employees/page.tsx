@@ -35,7 +35,7 @@ export default async function EmployeesPage(props: {
     <div className="grid gap-3">
       <ScreenIntro
         title="الموظفين"
-        what="كل عمال المصنع هنا، وقدام كل واحد رصيده الحالي: بالأخضر يعني المصنع مدين له، وبالأحمر يعني هو مدين للمصنع."
+        what="كل عمال المصنع هنا، وقدام كل واحد رصيده الحالي: بالأخضر يعني ليه مرتب مستحق، وبالأحمر يعني عليه سلفة."
         steps={[
           "دوس على اسم أي عامل تشوف ملفه وحركاته وكشف حسابه.",
           "«+ موظف جديد» لإضافة عامل — وبعد ما تحفظه تحدّد مكوّنات مرتبه.",
@@ -125,10 +125,9 @@ export default async function EmployeesPage(props: {
       )}
 
       <p className="text-[13px] text-muted">
-        الرصيد <span className="pos font-medium">الموجب</span> معناه إن المصنع
-        مدين للعامل (سايب فلوسه)، و
-        <span className="neg font-medium">السالب</span> معناه إن العامل عليه
-        سلفة لسه متسددتش.
+        الرصيد <span className="pos font-medium">الموجب</span> معناه مرتب مستحق
+        للعامل، و<span className="neg font-medium">السالب</span> معناه إن العامل
+        عليه سلفة لسه متسددتش.
       </p>
     </div>
   );
