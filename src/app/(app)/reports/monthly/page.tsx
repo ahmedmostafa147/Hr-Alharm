@@ -76,7 +76,18 @@ export default async function MonthlyReportPage(props: {
             الملخص الشهري — {monthLabel(year, month)}
           </h1>
         </div>
-        {rows.length > 0 && <PrintButton label="طباعة / حفظ PDF" />}
+        {rows.length > 0 && (
+          <div className="flex gap-2">
+            <a
+              href={`/reports/monthly/export?year=${year}&month=${month}`}
+              className="btn text-[14px]"
+              download
+            >
+              نزّل Excel
+            </a>
+            <PrintButton label="طباعة / حفظ PDF" />
+          </div>
+        )}
       </div>
 
       {!run || run.status !== "finalized" ? (

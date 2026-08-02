@@ -44,7 +44,9 @@ export function attendanceKey(employeeId: string, date: string): string {
   return `${employeeId}|${date}`;
 }
 
-export async function queueAttendance(rec: Omit<PendingAttendance, "key" | "queued_at">) {
+export async function queueAttendance(
+  rec: Omit<PendingAttendance, "key" | "queued_at">,
+) {
   const db = offlineDB();
   if (!db) return;
   await db.pending.put({

@@ -10,21 +10,33 @@ import { formatDate } from "@/lib/dates";
 export const dynamic = "force-dynamic";
 
 export default async function EmployeesPage(props: {
-  searchParams: Promise<{ show?: string }>;
+  searchParams: Promise<{ show?: string; q?: string }>;
 }) {
-  const { show } = await props.searchParams;
+  const { show, q } = await props.searchParams;
   const showArchived = show === "archived";
+  const query = (q ?? "").trim();
 
   const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
   const workingDays = settingBig(settings, "standard_working_days");
 
+  let employeeQuery = supabase
+    .from("employees")
+    .select("id, name, job_title, phone, start_date, end_date, is_active")
+    .eq("is_active", !showArchived)
+    .order("name");
+
+  // البحث في الاسم والوظيفة. % و _ ليهم معنى خاص في ilike فبنهرّبهم،
+  // وإلا واحد بيدوّر على «٪» يرجعله كل الموظفين.
+  if (query) {
+    const safe = query.replace(/[%_\\]/g, (c) => "\\" + c);
+    employeeQuery = employeeQuery.or(
+      `name.ilike.%${safe}%,job_title.ilike.%${safe}%`,
+    );
+  }
+
   const [{ data: employees }, components, balances] = await Promise.all([
-    supabase
-      .from("employees")
-      .select("id, name, job_title, phone, start_date, end_date, is_active")
-      .eq("is_active", !showArchived)
-      .order("name"),
+    employeeQuery,
     loadAllComponents(supabase),
     loadBalances(supabase),
   ]);
@@ -42,6 +54,33 @@ export default async function EmployeesPage(props: {
           "العامل اللي مشي ماتمسحوش: أرشفه، عشان تاريخه وكشف حسابه يفضلوا موجودين.",
         ]}
       />
+      <form className="flex gap-2 items-end flex-wrap">
+        {showArchived && <input type="hidden" name="show" value="archived" />}
+        <div className="flex-1 min-w-48">
+          <label className="label" htmlFor="q">
+            دوّر على عامل
+          </label>
+          <input
+            id="q"
+            name="q"
+            defaultValue={query}
+            placeholder="بالاسم أو الوظيفة"
+            className="field"
+          />
+        </div>
+        <button className="btn text-[14px]" type="submit">
+          بحث
+        </button>
+        {query && (
+          <Link
+            href={showArchived ? "/employees?show=archived" : "/employees"}
+            className="btn text-[14px]"
+          >
+            إلغاء البحث
+          </Link>
+        )}
+      </form>
+
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">
           {showArchived ? "الموظفين المؤرشفين" : "الموظفين"}
@@ -66,7 +105,11 @@ export default async function EmployeesPage(props: {
 
       {rows.length === 0 ? (
         <div className="card p-6 text-center text-muted text-[14px]">
-          {showArchived ? "مفيش موظفين مؤرشفين." : "مفيش موظفين لسه."}
+          {query
+            ? `مفيش نتيجة لـ «${query}».`
+            : showArchived
+              ? "مفيش موظفين مؤرشفين."
+              : "مفيش موظفين لسه."}
         </div>
       ) : (
         <div className="card overflow-x-auto">

@@ -106,16 +106,14 @@ export async function saveOpeningBalances(
   const { error } = await supabase.from("ledger_entries").insert(rows);
   if (error) return { error: `ماتسجلش: ${error.message}` };
 
-  await supabase
-    .from("settings")
-    .upsert(
-      {
-        key: "opening_balances_done",
-        value: "true",
-        updated_by: user.email ?? "",
-      },
-      { onConflict: "key" },
-    );
+  await supabase.from("settings").upsert(
+    {
+      key: "opening_balances_done",
+      value: "true",
+      updated_by: user.email ?? "",
+    },
+    { onConflict: "key" },
+  );
 
   revalidatePath("/setup");
   revalidatePath("/employees", "layout");

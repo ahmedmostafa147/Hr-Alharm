@@ -25,7 +25,9 @@ export async function loadComponentTypes(
 ): Promise<ComponentType[]> {
   let q = supabase
     .from("salary_component_types")
-    .select("id, name, accrual, is_basic, counts_toward_advance_cap, sort_order")
+    .select(
+      "id, name, accrual, is_basic, counts_toward_advance_cap, sort_order",
+    )
     .order("sort_order")
     .order("name");
 

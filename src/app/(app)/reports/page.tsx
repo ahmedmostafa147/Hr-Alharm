@@ -30,13 +30,22 @@ export default async function ReportsPage() {
     <div className="grid gap-4">
       <ScreenIntro
         title="التقارير"
-        what="من هنا بتطبع الورق اللي بتديه للعمال أو بتحتفظ بيه: ملخص مرتبات الشهر، وقسيمة المرتب لكل عامل."
+        what="من هنا بتطبع الورق اللي بتديه للعمال أو بتحتفظ بيه: ملخص مرتبات الشهر، وقسايم المرتب، وتقرير الغياب."
         steps={[
           "اختار الشهر اللي عايزه.",
           "دوس «طباعة» — الصفحة بتتظبط لمقاس A4 لوحدها، وتقدر تحفظها PDF.",
         ]}
       />
       <h1 className="text-lg font-bold">التقارير</h1>
+
+      <div className="flex gap-2 flex-wrap">
+        <Link href="/reports/payslips" className="btn text-[14px]">
+          قسايم الشهر (طباعة الكل)
+        </Link>
+        <Link href="/reports/absence" className="btn text-[14px]">
+          تقرير الغياب
+        </Link>
+      </div>
 
       <section className="card overflow-hidden">
         <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">

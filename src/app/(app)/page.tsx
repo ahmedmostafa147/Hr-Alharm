@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
+import { monthLabel } from "@/lib/dates";
 import { BigMoney, Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
 import { loadSettings, settingBig } from "@/lib/settings";
@@ -33,6 +34,22 @@ export default async function Dashboard() {
         .select("id", { count: "exact", head: true })
         .eq("entry_type", "opening_balance"),
     ]);
+
+  // الشهر اللي خلص ولسه ما اتقفلش. بنبص على الشهر اللي فات بس —
+  // الشهر الحالي لسه شغال وطبيعي إنه مفتوح.
+  const now = new Date();
+  const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const prevYear = prev.getFullYear();
+  const prevMonth = prev.getMonth() + 1;
+
+  const { data: prevRun } = await supabase
+    .from("payroll_runs")
+    .select("status")
+    .eq("year", prevYear)
+    .eq("month", prevMonth)
+    .maybeSingle();
+
+  const prevMonthOpen = prevRun?.status !== "finalized";
 
   const balances = (balancesRes.data ?? []).filter((b) => b.is_active);
 
@@ -88,6 +105,25 @@ export default async function Dashboard() {
 
   return (
     <div className="grid gap-4">
+      {/* بيظهر بعد ما الأرصدة الافتتاحية تتدخل — قبل كده الأولوية ليها */}
+      {openingDone && prevMonthOpen && (
+        <div className="card p-3 bg-surface border-gold/50">
+          <p className="text-[14px] font-semibold mb-1">
+            {monthLabel(prevYear, prevMonth)} خلص ولسه ما اتقفلش
+          </p>
+          <p className="text-[13px] text-muted mb-2">
+            من غير إقفال، مرتبات الشهر ده ما اتقيدتش في حسابات العمال ومفيش
+            قسايم اتطلعت.
+          </p>
+          <Link
+            href={`/payroll?year=${prevYear}&month=${prevMonth}`}
+            className="btn btn-primary text-[13px]"
+          >
+            افتح مرتبات {monthLabel(prevYear, prevMonth)}
+          </Link>
+        </div>
+      )}
+
       {!openingDone && (
         <div className="card p-3 border-negative">
           <p className="text-[14px] font-semibold neg mb-1">

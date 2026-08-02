@@ -8,6 +8,10 @@ import { toBigInt } from "@/lib/money";
 import { monthLabel } from "@/lib/dates";
 import { formatDateTime } from "@/lib/dates";
 import { FinalizeForm } from "./finalize-form";
+import { AttendanceGapWarning } from "@/components/attendance-gap-warning";
+import { findAttendanceGaps } from "@/lib/attendance-gaps";
+import { loadSettings, restDays } from "@/lib/settings";
+import { monthRange } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +37,28 @@ export default async function PayrollPage(props: {
     ]);
 
   const isFinalized = run?.status === "finalized";
+
+  // أيام الشغل اللي مافيهاش تسجيل حضور. بنحسبها قبل الإقفال بس —
+  // بعد الإقفال الأرقام اتسجلت والتحذير بقى بلا فايدة.
+  let gaps: string[] = [];
+  if (!isFinalized) {
+    const settings = await loadSettings(supabase);
+    const { start, end } = monthRange(year, month);
+    const dates = orThrow(
+      await supabase
+        .from("attendance")
+        .select("date")
+        .gte("date", start)
+        .lte("date", end),
+      "تواريخ الحضور",
+    );
+    gaps = findAttendanceGaps({
+      year,
+      month,
+      restDays: restDays(settings),
+      recordedDates: new Set((dates ?? []).map((d) => d.date)),
+    });
+  }
 
   // بعد الإقفال بنعرض الـ snapshot المتسجل مش الحساب الحالي
   const payslips = isFinalized
@@ -124,6 +150,20 @@ export default async function PayrollPage(props: {
             {formatDateTime(run.finalized_at)}. الأرقام دي snapshot متسجل وقت
             الإقفال ومش بيتغير لو عدّلت المرتبات دلوقتي.
           </span>
+          <div className="mt-2 flex gap-2 flex-wrap">
+            <Link
+              href={`/reports/payslips?year=${year}&month=${month}`}
+              className="btn btn-primary text-[13px]"
+            >
+              اطبع قسايم الشهر كلها
+            </Link>
+            <Link
+              href={`/reports/monthly?year=${year}&month=${month}`}
+              className="btn text-[13px]"
+            >
+              ملخص الشهر
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="card p-3 text-[14px]">
@@ -252,6 +292,10 @@ export default async function PayrollPage(props: {
               </tfoot>
             </table>
           </div>
+
+          {!isFinalized && (
+            <AttendanceGapWarning gaps={gaps} year={year} month={month} />
+          )}
 
           {!isFinalized && (
             <section className="card p-4 border-negative">

@@ -1,4 +1,10 @@
-import { maxBig, minBig, percentOf, multiplyByFraction, divideRounded } from "./money";
+import {
+  maxBig,
+  minBig,
+  percentOf,
+  multiplyByFraction,
+  divideRounded,
+} from "./money";
 
 export type EntryType =
   | "salary_earned"
@@ -195,7 +201,10 @@ export function perDayEarning(
 }
 
 /** قيمة اليوم = الأساسي ÷ المقسوم (افتراضي 30) */
-export function dayValue(basicMonthlyAmount: bigint, dayDivisor: bigint): bigint {
+export function dayValue(
+  basicMonthlyAmount: bigint,
+  dayDivisor: bigint,
+): bigint {
   return divideRounded(basicMonthlyAmount, dayDivisor);
 }
 
@@ -205,7 +214,10 @@ export function overtimeHourlyRate(
   dayDivisor: bigint,
   standardShiftHours: bigint,
 ): bigint {
-  return divideRounded(dayValue(basicMonthlyAmount, dayDivisor), standardShiftHours);
+  return divideRounded(
+    dayValue(basicMonthlyAmount, dayDivisor),
+    standardShiftHours,
+  );
 }
 
 /** قيمة الإضافي عن عدد ساعات */

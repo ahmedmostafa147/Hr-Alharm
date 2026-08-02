@@ -30,7 +30,9 @@ function normalizeDigits(s: string): string {
  *   parseEGP("150.505") → MoneyError
  */
 export function parseEGP(input: string): bigint {
-  const s = normalizeDigits(String(input)).trim().replace(/[,٬\s]/g, "");
+  const s = normalizeDigits(String(input))
+    .trim()
+    .replace(/[,٬\s]/g, "");
   if (s === "") throw new MoneyError("المبلغ مطلوب");
 
   const m = /^([-+])?(\d+)(?:[.٫](\d{1,2}))?$/.exec(s);
@@ -71,7 +73,9 @@ export function formatEGPSigned(piastres: bigint): string {
 }
 
 /** الداتابيز بترجّع BIGINT كـ string عشان مايتقصش في الـ JS */
-export function toBigInt(v: string | number | bigint | null | undefined): bigint {
+export function toBigInt(
+  v: string | number | bigint | null | undefined,
+): bigint {
   if (v === null || v === undefined || v === "") return 0n;
   return BigInt(v);
 }
