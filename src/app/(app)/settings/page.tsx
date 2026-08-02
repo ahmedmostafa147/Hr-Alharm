@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { loadSettings } from "@/lib/settings";
@@ -12,6 +13,11 @@ export default async function SettingsPage() {
 
   return (
     <div className="grid gap-4 max-w-2xl">
+      <ScreenIntro
+        title="الإعدادات"
+        what="القواعد اللي النظام بيحسب بيها المرتبات: المرتب مقسوم على كام يوم، خصم الغياب، سقف السلفة، وأيام الراحة الأسبوعية."
+        warning="أي تعديل هنا بيأثر على الحسابات الجاية بس. الشهور اللي اتقفلت أرقامها متسجّلة زي ما هي ومش هتتغيّر."
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الإعدادات</h1>
         <div className="flex gap-2">

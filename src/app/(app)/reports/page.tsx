@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
@@ -27,6 +28,14 @@ export default async function ReportsPage() {
 
   return (
     <div className="grid gap-4">
+      <ScreenIntro
+        title="التقارير"
+        what="من هنا بتطبع الورق اللي بتديه للعمال أو بتحتفظ بيه: ملخص مرتبات الشهر، وقسيمة المرتب لكل عامل."
+        steps={[
+          "اختار الشهر اللي عايزه.",
+          "دوس «طباعة» — الصفحة بتتظبط لمقاس A4 لوحدها، وتقدر تحفظها PDF.",
+        ]}
+      />
       <h1 className="text-lg font-bold">التقارير</h1>
 
       <section className="card overflow-hidden">

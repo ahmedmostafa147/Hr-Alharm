@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
@@ -64,6 +65,16 @@ export default async function TransactionsPage() {
 
   return (
     <div className="grid gap-4">
+      <ScreenIntro
+        title="الحركات"
+        what="كل حاجة بتزوّد أو بتنقّص حساب العامل بتتسجّل هنا: السلف، الصرفيات، المكافآت، والخصومات. الحساب الجاري لكل عامل بيتحرّك من الشاشة دي."
+        steps={[
+          "اختار العامل، وبعدين نوع الحركة (سلفة، مكافأة، خصم…).",
+          "اكتب المبلغ والتاريخ وسبب واضح — السبب ده بيظهر في كشف حساب العامل.",
+          "لو غلطت، ماتمسحش: دوس «إلغاء» جنب الحركة واكتب السبب.",
+        ]}
+        warning="السلفة ليها سقف بنسبة من الأجر — لو المبلغ عدّى السقف النظام هيرفضه. والحركة الملغية بتفضل ظاهرة مشطوبة في الكشف عن قصد، عشان الورق يفضل قابل للتصديق قدام العامل."
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الحركات</h1>
         <Link href="/bonuses" className="btn text-[14px]">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -84,6 +85,17 @@ export default async function PayrollPage(props: {
 
   return (
     <div className="grid gap-3">
+      <ScreenIntro
+        title="مرتبات الشهر"
+        what="الشاشة دي بتحسب مرتب كل عامل من الحضور اللي اتسجّل خلال الشهر، وبتوريك الأرقام قبل ما تعتمدها. الحساب بيتعمل لحظيًا — يعني لو عدّلت حضور، الأرقام هنا بتتغيّر معاه."
+        steps={[
+          "اتأكد إن حضور الشهر كله متسجّل الأول.",
+          "راجع الأرقام في الجدول: المستحق، الإضافي، خصم الغياب، والصافي.",
+          "لو لقيت رقم غلط، ارجع صلّح الحضور أو الحركة وارجع هنا تاني.",
+          "لما تطمن، اقفل الشهر — ساعتها الأرقام بتتسجّل وتتقيّد في حسابات العمال.",
+        ]}
+        warning="إقفال الشهر مالوش رجوع. بعد الإقفال الأرقام بتتثبّت زي ما هي حتى لو عدّلت الحضور بعد كده — عشان القسايم اللي العمال وقّعوا عليها تفضل مطابقة."
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">
           المرتبات — {monthLabel(year, month)}

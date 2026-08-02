@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
 import { loadAllComponents, loadBalances } from "@/lib/employees";
@@ -32,6 +33,15 @@ export default async function EmployeesPage(props: {
 
   return (
     <div className="grid gap-3">
+      <ScreenIntro
+        title="الموظفين"
+        what="كل عمال المصنع هنا، وقدام كل واحد رصيده الحالي: بالأخضر يعني المصنع مدين له، وبالأحمر يعني هو مدين للمصنع."
+        steps={[
+          "دوس على اسم أي عامل تشوف ملفه وحركاته وكشف حسابه.",
+          "«+ موظف جديد» لإضافة عامل — وبعد ما تحفظه تحدّد مكوّنات مرتبه.",
+          "العامل اللي مشي ماتمسحوش: أرشفه، عشان تاريخه وكشف حسابه يفضلوا موجودين.",
+        ]}
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">
           {showArchived ? "الموظفين المؤرشفين" : "الموظفين"}

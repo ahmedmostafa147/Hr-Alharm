@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/login/actions";
+import { LinkHint } from "./link-hint";
 import {
   AttendanceIcon,
   BonusIcon,
@@ -104,6 +105,7 @@ export function Nav({
                   }`}
                 >
                   {l.label}
+                  <LinkHint />
                 </Link>
               ))}
             </nav>
@@ -154,6 +156,7 @@ export function Nav({
                 >
                   <Icon className="w-5 h-5" />
                   {label}
+                  <LinkHint />
                 </Link>
               ))}
             </nav>
@@ -179,7 +182,10 @@ export function Nav({
                 }`}
               >
                 <Icon className="w-[22px] h-[22px]" />
-                {label}
+                <span>
+                  {label}
+                  <LinkHint />
+                </span>
               </Link>
             );
           })}

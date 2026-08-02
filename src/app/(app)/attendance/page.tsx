@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { loadSettings, restDays, DAY_NAMES } from "@/lib/settings";
 import { todayISO, formatDate, fromISODate } from "@/lib/dates";
@@ -36,6 +37,17 @@ export default async function AttendancePage(props: {
 
   return (
     <div className="grid gap-3">
+      <ScreenIntro
+        title="الحضور اليومي"
+        what="هنا بتسجّل كل يوم مين حضر ومين غاب. ده أهم شاشة في النظام — المرتب في آخر الشهر بيتحسب من اللي بيتسجّل هنا، فاليوم اللي مايتسجلش مابيتحسبش."
+        steps={[
+          "اختار اليوم من فوق (بيفتح على النهاردة).",
+          "لكل عامل دوس على حالته: حاضر، نص يوم، بإذن، بدون إذن، إجازة، عطلة.",
+          "لو في ساعات إضافي، اكتبها في خانة «إضافي» جنب العامل.",
+          "مفيش زرار حفظ — كل دوسة بتتحفظ لوحدها فورًا.",
+        ]}
+        warning="لو النت قطع، التسجيل بيتحفظ على التليفون نفسه وبيترفع أول ما النت يرجع. مؤشر «تسجيل لسه متزامنش» فوق بيقولك لو في حاجة لسه مارفعتش — ماتقفلش الصفحة وهو ظاهر."
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الحضور</h1>
         <Link href="/attendance/month" className="btn text-[14px]">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/dates";
@@ -31,6 +32,16 @@ export default async function SetupPage() {
 
   return (
     <div className="grid gap-4">
+      <ScreenIntro
+        title="الأرصدة الافتتاحية"
+        what="قبل ما تبدأ تستخدم النظام، لازم تدخل رصيد كل عامل النهاردة: هو ليه فلوس عندك ولا عليه فلوس ليك. بعد كده النظام بيمشي لوحده."
+        steps={[
+          "اطلع رصيد كل عامل من دفترك القديم.",
+          "اعرض الأرقام على كل عامل وخلّيه يوقّع عليها على ورق.",
+          "بعد التوقيع بس، ادخل الأرقام هنا واحفظ.",
+        ]}
+        warning="دي أخطر خطوة في النظام كله. لو دخلت رقم غلط هنا، كل الحسابات بعد كده هتبني عليه ومحدش هيكتشف غير بعد شهور. النظام بيرفض يسجّل رصيد افتتاحي لعامل ليه واحد مسجّل قبل كده — لو محتاج تعدّل، الغي القديم من كشف الحساب الأول."
+      />
       <div className="flex items-center gap-2">
         <Link href="/settings" className="btn text-[14px]">
           رجوع

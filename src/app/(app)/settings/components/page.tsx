@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import {
@@ -23,6 +24,15 @@ export default async function ComponentTypesPage() {
 
   return (
     <div className="grid gap-4 max-w-3xl">
+      <ScreenIntro
+        title="مكوّنات المرتب"
+        what="المرتب مش رقم واحد — هو مجموع مكوّنات (أساسي، بدل وجبة، بدل انتقال…). هنا بتحدّد المكوّنات اللي عندك في المصنع، وبعدين بتدّي لكل عامل قيمته في ملفه."
+        steps={[
+          "لكل مكوّن بتحدّد: بيتحسب شهري ثابت ولا بيوم الحضور؟",
+          "وبتحدّد هل بيتحسب ضمن سقف السلفة ولا لأ.",
+          "المكوّن اللي مابقتش بتستعمله عطّله — ماتمسحوش عشان الشهور القديمة تفضل صح.",
+        ]}
+      />
       <div className="flex items-center gap-2">
         <Link href="/settings" className="btn text-[14px]">
           رجوع

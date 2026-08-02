@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
@@ -29,6 +30,16 @@ export default async function BonusesPage() {
 
   return (
     <div className="grid gap-4">
+      <ScreenIntro
+        title="المكافآت الجماعية"
+        what="لو هتدّي مكافأة لكذا عامل مرة واحدة (عيد، نهاية موسم، توزيع أرباح)، اعملها من هنا بدل ما تدخل على كل واحد لوحده."
+        steps={[
+          "اكتب سبب المكافأة والتاريخ.",
+          "حدّد العمال والمبلغ لكل واحد.",
+          "احفظ — كل عامل هيتسجّله مكافأة في حسابه.",
+        ]}
+        warning="لو غلطت في الدفعة كلها، دوس «إبطال الدفعة» وهي هتلغي كل الحركات بتاعتها مرة واحدة. مكافأة لعامل واحد بس اعملها من شاشة «الحركات»."
+      />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">المكافآت الجماعية</h1>
         <Link href="/transactions" className="btn text-[14px]">
