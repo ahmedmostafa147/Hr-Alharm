@@ -10,25 +10,29 @@ export default async function AppLayout({
   const { displayName, isEditor } = await requireUser();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    // على الكمبيوتر: قايمة جنبية + محتوى. على الموبايل: عمود واحد،
+    // القايمة بتبقى شريط فوق وشريط تحت.
+    <div className="min-h-screen lg:flex">
       <Nav userName={displayName} isEditor={isEditor} />
 
-      {/* المسافة التحت عشان شريط الموبايل ما يغطّيش آخر الصفحة */}
-      <main className="flex-1 mx-auto max-w-[1400px] w-full px-3 py-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-4 print:pb-0">
-        {!isEditor && (
-          <div className="no-print card bg-surface border-gold/40 px-3 py-2.5 mb-4 flex items-start gap-2">
-            <span aria-hidden className="text-gold text-[15px] leading-none">
-              ●
-            </span>
-            <p className="text-[13px] leading-relaxed">
-              <strong>وضع الاطلاع.</strong> تقدر تشوف وتطبع أي حاجة، بس
-              مايظهرلكش أزرار التعديل — التسجيل والتعديل عند صاحب صلاحية
-              التعديل.
-            </p>
-          </div>
-        )}
-        {children}
-      </main>
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* المسافة التحت عشان شريط الموبايل ما يغطّيش آخر الصفحة */}
+        <main className="flex-1 mx-auto max-w-[1400px] w-full px-3 py-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-6 print:pb-0">
+          {!isEditor && (
+            <div className="no-print card bg-surface border-gold/40 px-3 py-2.5 mb-4 flex items-start gap-2">
+              <span aria-hidden className="text-gold text-[15px] leading-none">
+                ●
+              </span>
+              <p className="text-[13px] leading-relaxed">
+                <strong>وضع الاطلاع.</strong> تقدر تشوف وتطبع أي حاجة، بس
+                مايظهرلكش أزرار التعديل — التسجيل والتعديل عند صاحب صلاحية
+                التعديل.
+              </p>
+            </div>
+          )}
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
