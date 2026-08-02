@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/database.types";
 import { toBigInt } from "./money";
+import { orThrow } from "./db";
 import type { SalaryComponent } from "./ledger";
 
 export type DB = SupabaseClient<Database>;
@@ -30,7 +31,7 @@ export async function loadComponentTypes(
 
   if (!includeInactive) q = q.eq("is_active", true);
 
-  const { data } = await q;
+  const data = orThrow(await q, "أنواع مكوّنات المرتب");
   return (data ?? []).map((t) => ({
     id: t.id,
     name: t.name,
@@ -46,12 +47,15 @@ export async function loadEmployeeComponents(
   supabase: DB,
   employeeId: string,
 ): Promise<EmployeeComponent[]> {
-  const { data } = await supabase
-    .from("employee_salary_components")
-    .select(
-      "component_type_id, amount, salary_component_types(id, name, accrual, is_basic, counts_toward_advance_cap, sort_order, is_active)",
-    )
-    .eq("employee_id", employeeId);
+  const data = orThrow(
+    await supabase
+      .from("employee_salary_components")
+      .select(
+        "component_type_id, amount, salary_component_types(id, name, accrual, is_basic, counts_toward_advance_cap, sort_order, is_active)",
+      )
+      .eq("employee_id", employeeId),
+    "مكوّنات مرتب العامل",
+  );
 
   return (data ?? [])
     .filter((r) => r.salary_component_types?.is_active)
@@ -71,11 +75,14 @@ export async function loadEmployeeComponents(
 export async function loadAllComponents(
   supabase: DB,
 ): Promise<Map<string, EmployeeComponent[]>> {
-  const { data } = await supabase
-    .from("employee_salary_components")
-    .select(
-      "employee_id, component_type_id, amount, salary_component_types(name, accrual, is_basic, counts_toward_advance_cap, is_active)",
-    );
+  const data = orThrow(
+    await supabase
+      .from("employee_salary_components")
+      .select(
+        "employee_id, component_type_id, amount, salary_component_types(name, accrual, is_basic, counts_toward_advance_cap, is_active)",
+      ),
+    "مكوّنات المرتبات",
+  );
 
   const map = new Map<string, EmployeeComponent[]>();
   for (const r of data ?? []) {
@@ -96,9 +103,10 @@ export async function loadAllComponents(
 }
 
 export async function loadBalances(supabase: DB): Promise<Map<string, bigint>> {
-  const { data } = await supabase
-    .from("employee_balances")
-    .select("id, balance");
+  const data = orThrow(
+    await supabase.from("employee_balances").select("id, balance"),
+    "أرصدة العمال",
+  );
   const map = new Map<string, bigint>();
   for (const r of data ?? []) {
     if (r.id) map.set(r.id, toBigInt(r.balance ?? 0));
@@ -110,11 +118,14 @@ export async function loadBalance(
   supabase: DB,
   employeeId: string,
 ): Promise<bigint> {
-  const { data } = await supabase
-    .from("employee_balances")
-    .select("balance")
-    .eq("id", employeeId)
-    .maybeSingle();
+  const data = orThrow(
+    await supabase
+      .from("employee_balances")
+      .select("balance")
+      .eq("id", employeeId)
+      .maybeSingle(),
+    "رصيد العامل",
+  );
   return toBigInt(data?.balance ?? 0);
 }
 

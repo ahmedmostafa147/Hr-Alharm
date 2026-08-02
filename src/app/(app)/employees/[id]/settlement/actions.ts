@@ -65,18 +65,29 @@ export async function saveSettlementDraft(
   );
   if (computeError) return { error: `ماقدرش يحسب: ${computeError.message}` };
 
-  const { data: balanceRow } = await supabase
+  // الرصيد ده بيتحفظ في balance_before وبيتبني عليه صافي المخالصة.
+  // لو الاستعلام وقع وكمّلنا بصفر، العامل بياخد مخالصة غلط.
+  const { data: balanceRow, error: balanceError } = await supabase
     .from("employee_balances")
     .select("balance")
     .eq("id", employeeId)
     .maybeSingle();
 
-  const { data: existing } = await supabase
+  if (balanceError) {
+    return { error: `ماقدرش يقرا رصيد العامل: ${balanceError.message}` };
+  }
+
+  const { data: existing, error: existingError } = await supabase
     .from("settlements")
     .select("id")
     .eq("employee_id", employeeId)
     .eq("status", "draft")
     .maybeSingle();
+
+  // لو ده وقع، هنعمل insert بدل update ونطلّع مسوّدتين لنفس العامل
+  if (existingError) {
+    return { error: `ماقدرش يقرا المسوّدة الحالية: ${existingError.message}` };
+  }
 
   const payload = {
     employee_id: employeeId,

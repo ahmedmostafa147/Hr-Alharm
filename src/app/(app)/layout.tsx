@@ -9,6 +9,9 @@ export default async function AppLayout({
   // الـ proxy بيعمل فحص مبدئي — ده التحقق الحقيقي
   const { supabase, user } = await requireUser();
 
+  // ده الوحيد اللي بنتجاهل خطأه عن قصد: الاسم المعروض في القايمة بس.
+  // لو وقع بيبان الإيميل بدل الاسم — مايستاهلش نوقّع كل الشاشات عشانه،
+  // والتحقق الحقيقي من الصلاحية عمله requireUser فوق.
   const { data: member } = await supabase
     .from("app_users")
     .select("display_name")

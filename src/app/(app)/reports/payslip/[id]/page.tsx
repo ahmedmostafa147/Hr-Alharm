@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
+import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
 import { PrintHeader } from "@/components/print-header";
@@ -26,13 +27,17 @@ export default async function PayslipPage(props: {
   const { supabase } = await requireUser();
   const settings = await loadSettings(supabase);
 
-  const { data: slip } = await supabase
-    .from("payslips")
-    .select(
-      "id, components_snapshot, gross_earned, days_present, days_absent_excused, days_absent_unexcused, overtime_hours, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, employee_id, employees(name, job_title, national_id), payroll_runs(month, year, finalized_at)",
-    )
-    .eq("id", id)
-    .maybeSingle();
+  // من غير فحص الخطأ، عطل مؤقت كان بيقول «القسيمة دي مش موجودة»
+  const slip = orThrow(
+    await supabase
+      .from("payslips")
+      .select(
+        "id, components_snapshot, gross_earned, days_present, days_absent_excused, days_absent_unexcused, overtime_hours, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, employee_id, employees(name, job_title, national_id), payroll_runs(month, year, finalized_at)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    "القسيمة",
+  );
 
   if (!slip) notFound();
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
+import { orThrow } from "@/lib/db";
 import { loadBalance } from "@/lib/employees";
 import { todayISO } from "@/lib/dates";
 import { SettlementForm } from "./settlement-form";
@@ -64,10 +65,13 @@ export default async function SettlementPage(props: {
 
   // بنعيد الحساب دايمًا وقت العرض عشان الرقم يفضل متماشي مع الحضور
   // والمكوّنات الحالية حتى لو المسوّدة قديمة
-  const { data: computed } = await supabase.rpc("compute_settlement_salary", {
-    p_employee: id,
-    p_last_day: lastDay,
-  });
+  const computed = orThrow(
+    await supabase.rpc("compute_settlement_salary", {
+      p_employee: id,
+      p_last_day: lastDay,
+    }),
+    "حساب مرتب المخالصة",
+  );
 
   const storedItems = Array.isArray(draft?.manual_items)
     ? (draft.manual_items as StoredItem[])

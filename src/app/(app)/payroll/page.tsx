@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
+import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
 import { monthLabel } from "@/lib/dates";
@@ -32,14 +33,17 @@ export default async function PayrollPage(props: {
   const isFinalized = run?.status === "finalized";
 
   // بعد الإقفال بنعرض الـ snapshot المتسجل مش الحساب الحالي
-  const { data: payslips } = isFinalized
-    ? await supabase
-        .from("payslips")
-        .select(
-          "id, employee_id, gross_earned, days_present, days_absent_excused, days_absent_unexcused, overtime_hours, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, employees(name)",
-        )
-        .eq("payroll_run_id", run.id)
-    : { data: null };
+  const payslips = isFinalized
+    ? orThrow(
+        await supabase
+          .from("payslips")
+          .select(
+            "id, employee_id, gross_earned, days_present, days_absent_excused, days_absent_unexcused, overtime_hours, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, employees(name)",
+          )
+          .eq("payroll_run_id", run.id),
+        "قسايم الشهر",
+      )
+    : null;
 
   const rows = isFinalized
     ? (payslips ?? [])

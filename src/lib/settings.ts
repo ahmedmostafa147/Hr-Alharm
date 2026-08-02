@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./supabase/database.types";
+import { orThrow } from "./db";
 
 export type Settings = Record<string, string>;
 
@@ -33,7 +34,13 @@ export const SETTING_LABELS: Record<string, string> = {
 export async function loadSettings(
   supabase: SupabaseClient<Database>,
 ): Promise<Settings> {
-  const { data } = await supabase.from("settings").select("key, value");
+  // لو الاستعلام وقع ورجعنا الافتراضيات، الحساب كله بيتعمل بقيم غير
+  // اللي محمد ضابطها — قسمة اليوم وسقف السلفة وخصم الغياب — من غير
+  // أي علامة إن حاجة غلط. أوقف أحسن.
+  const data = orThrow(
+    await supabase.from("settings").select("key, value"),
+    "إعدادات النظام",
+  );
   const loaded = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   return { ...SETTING_DEFAULTS, ...loaded };
 }

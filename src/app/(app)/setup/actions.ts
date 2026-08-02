@@ -75,7 +75,7 @@ export async function saveOpeningBalances(
   }
 
   // رفض التسجيل المزدوج
-  const { data: already } = await supabase
+  const { data: already, error: alreadyError } = await supabase
     .from("ledger_entries")
     .select("employee_id")
     .eq("entry_type", "opening_balance")
@@ -84,6 +84,15 @@ export async function saveOpeningBalances(
       "employee_id",
       rows.map((r) => r.employee_id),
     );
+
+  // لو الفحص ده وقع وكمّلنا، الأرصدة الافتتاحية بتتسجل تاني وأرصدة
+  // العمال بتتضاعف — وهي الأرقام اللي كل واحد وقّع عليها على ورق.
+  // ما ينفعش نكمّل من غير ما نتأكد.
+  if (alreadyError) {
+    return {
+      error: `ماقدرش يتأكد إن مفيش أرصدة افتتاحية مسجلة قبل كده (${alreadyError.message}). ماتسجلش حاجة — جرّب تاني.`,
+    };
+  }
 
   if ((already ?? []).length > 0) {
     return {

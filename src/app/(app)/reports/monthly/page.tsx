@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
+import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
 import { PrintButton } from "@/components/print-button";
 import { PrintHeader } from "@/components/print-header";
@@ -20,21 +21,28 @@ export default async function MonthlyReportPage(props: {
   const { supabase } = await requireUser();
   const settings = await loadSettings(supabase);
 
-  const { data: run } = await supabase
-    .from("payroll_runs")
-    .select("id, status, finalized_at, finalized_by")
-    .eq("month", month)
-    .eq("year", year)
-    .maybeSingle();
+  const run = orThrow(
+    await supabase
+      .from("payroll_runs")
+      .select("id, status, finalized_at, finalized_by")
+      .eq("month", month)
+      .eq("year", year)
+      .maybeSingle(),
+    "بيانات الشهر",
+  );
 
-  const { data: slips } = run
-    ? await supabase
-        .from("payslips")
-        .select(
-          "id, gross_earned, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, days_present, days_absent_excused, days_absent_unexcused, employees(name)",
-        )
-        .eq("payroll_run_id", run.id)
-    : { data: null };
+  // ملخص شهري فاضي بسبب عطل بيتطبع ويتحفظ كأنه «الشهر ده مفيش فيه صرف»
+  const slips = run
+    ? orThrow(
+        await supabase
+          .from("payslips")
+          .select(
+            "id, gross_earned, overtime_amount, absence_deduction, net_earned, balance_before, balance_after, days_present, days_absent_excused, days_absent_unexcused, employees(name)",
+          )
+          .eq("payroll_run_id", run.id),
+        "قسايم الشهر",
+      )
+    : null;
 
   const rows = (slips ?? []).sort((a, b) =>
     (a.employees?.name ?? "").localeCompare(b.employees?.name ?? "", "ar"),
