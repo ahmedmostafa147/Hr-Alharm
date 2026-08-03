@@ -20,6 +20,7 @@ import {
   PurchasesIcon,
   ReportsIcon,
   StockIcon,
+  StocktakeIcon,
   SettingsIcon,
   SuppliersIcon,
   TransactionsIcon,
@@ -69,6 +70,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     items: [
       { href: "/production", label: "أوامر التشغيل", Icon: ProductionIcon },
       { href: "/stock", label: "المخزن", Icon: StockIcon },
+      { href: "/stock/count", label: "الجرد", Icon: StocktakeIcon },
     ],
   },
   {
@@ -93,10 +95,24 @@ const SECONDARY: Item[] = GROUPS.flatMap((g) => g.items).filter(
   (i) => !PRIMARY_HREFS.has(i.href),
 );
 
+const ALL_HREFS = GROUPS.flatMap((g) => g.items.map((i) => i.href));
+
+/**
+ * الأطول بيكسب: `/stock/count` بتوقّع «الجرد» بس، مش «المخزن» معاها —
+ * وإلا يبقى في اتنين مضوّيين والمستخدم مش عارف هو فين.
+ */
 function useIsActive() {
   const pathname = usePathname();
-  return (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (!pathname.startsWith(href)) return false;
+    return !ALL_HREFS.some(
+      (other) =>
+        other !== href &&
+        other.length > href.length &&
+        pathname.startsWith(other),
+    );
+  };
 }
 
 function ViewerBadge() {

@@ -121,6 +121,57 @@ export default async function Dashboard() {
 
   const hasSalesData = customerBalances.length > 0 || supplierBalances.length > 0;
 
+  // التشغيل والمخزن — ده شغل الحوش نفسه، ومن غيره الرئيسية بتقول
+  // فلوس بس ومابتقولش المصنع عامل إيه
+  const [openOrdersRes, monthRunsRes, draftTakeRes, stockRes] =
+    await Promise.all([
+      supabase
+        .from("work_orders")
+        .select("id, number, target_kg, product_items(name), customers(name)")
+        .eq("status", "open")
+        .order("order_date", { ascending: true }),
+      supabase
+        .from("work_order_runs")
+        .select("output_kg, waste_kg, stage")
+        .gte("run_date", monthStart)
+        .lte("run_date", today()),
+      supabase
+        .from("stocktakes")
+        .select("id, taken_on")
+        .eq("status", "draft")
+        .order("taken_on", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("stock_balances")
+        .select("item_id, item_name, balance_kg, is_third_party"),
+    ]);
+
+  const openOrders = openOrdersRes.data ?? [];
+  const monthRuns = monthRunsRes.data ?? [];
+  const draftTake = draftTakeRes.data;
+
+  // التام بيتحسب من مرحلة المقص بس — البكر الطالع من الفيلم لسه
+  // هيتقص، فلو جمعنا المرحلتين هنعدّ نفس الكيلو مرتين
+  const monthFinishedKg = monthRuns
+    .filter((r) => r.stage === "cut")
+    .reduce((s, r) => s + Number(r.output_kg ?? 0), 0);
+  const monthWasteKg = monthRuns.reduce(
+    (s, r) => s + Number(r.waste_kg ?? 0),
+    0,
+  );
+
+  // رصيد سالب معناه إن في حاجة اتصرفت من غير ما تتسجل إنها دخلت.
+  // مش ممكن يكون فعلي — يبقى تسجيل ناقص، والجرد هو اللي بيظبّطه.
+  const negativeStock = (stockRes.data ?? []).filter(
+    (b) => Number(b.balance_kg ?? 0) < 0,
+  );
+
+  const hasFactoryData =
+    openOrders.length > 0 ||
+    monthRuns.length > 0 ||
+    (stockRes.data ?? []).length > 0;
+
   // نفس خطر أرصدة العمال: عميل موجود من غير رصيد افتتاحي معناه
   // إن كشف حسابه هيطلع ناقص اللي كان عليه قبل النظام
   const custOpeningRes = await supabase
@@ -389,6 +440,128 @@ export default async function Dashboard() {
           <p className="text-[12px] text-muted mt-1">
             بعد خصم المرتجعات. الفواتير الملغية مش داخلة.
           </p>
+        </section>
+      )}
+
+      {/* الحوش: الشغل اللي ماشي دلوقتي */}
+      {hasFactoryData && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <section className="card p-4">
+            <h2 className="text-[13px] font-semibold text-muted mb-1">
+              أوامر تشغيل مفتوحة
+            </h2>
+            <p className="text-[28px] font-bold leading-tight">
+              {openOrders.length}
+            </p>
+            <p className="text-[13px] text-muted mt-1.5">
+              {openOrders.length === 0
+                ? "مفيش شغل مفتوح على الماكينات دلوقتي."
+                : "شغل لسه ماخلصش وماتقفلش أمره."}
+            </p>
+            <Link
+              href="/production"
+              className="btn text-[13px] mt-2 inline-block"
+            >
+              أوامر التشغيل
+            </Link>
+          </section>
+
+          <section className="card p-4">
+            <h2 className="text-[13px] font-semibold text-muted mb-1">
+              تام {monthLabel(now.getFullYear(), now.getMonth() + 1)}
+            </h2>
+            <p className="text-[28px] font-bold leading-tight num">
+              {monthFinishedKg.toLocaleString("ar-EG")}{" "}
+              <span className="text-[15px] font-normal text-muted">كيلو</span>
+            </p>
+            <p className="text-[13px] text-muted mt-1.5">
+              الطالع من المقص لحد النهاردة
+              {monthWasteKg > 0 && (
+                <> — والهالك {monthWasteKg.toLocaleString("ar-EG")} كيلو</>
+              )}
+              .
+            </p>
+            <Link href="/stock" className="btn text-[13px] mt-2 inline-block">
+              المخزن
+            </Link>
+          </section>
+        </div>
+      )}
+
+      {openOrders.length > 0 && (
+        <section className="card overflow-hidden">
+          <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
+            الشغل المفتوح دلوقتي
+          </h2>
+          <table className="tbl">
+            <tbody>
+              {openOrders.slice(0, 5).map((o) => (
+                <tr key={o.id}>
+                  <td>
+                    <Link
+                      href={`/production/${o.id}`}
+                      className="hover:underline"
+                    >
+                      أمر {o.number}
+                    </Link>
+                    <span className="block text-[12px] text-muted">
+                      {o.product_items?.name ?? "—"}
+                      {o.customers?.name && <> — {o.customers.name}</>}
+                    </span>
+                  </td>
+                  <td className="num w-28">
+                    {Number(o.target_kg ?? 0).toLocaleString("ar-EG")} ك
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {openOrders.length > 5 && (
+            <p className="px-3 py-2 text-[13px] text-muted border-t border-line">
+              و{openOrders.length - 5} أمر كمان.
+            </p>
+          )}
+        </section>
+      )}
+
+      {negativeStock.length > 0 && (
+        <section className="card p-4 grid gap-2">
+          <h2 className="text-[13px] font-semibold neg">
+            في {negativeStock.length} صنف رصيدهم بالسالب
+          </h2>
+          <p className="text-[13px]">
+            الرصيد السالب مش ممكن يكون حقيقي — يعني في حاجة اتصرفت أو اتباعت
+            من غير ما يتسجّل إنها دخلت. اعمل جرد يظبّط الأرقام قبل ما تبني
+            عليها تكلفة.
+          </p>
+          <ul className="text-[13px] text-muted grid gap-0.5">
+            {negativeStock.slice(0, 5).map((b) => (
+              <li key={`${b.item_id}-${b.is_third_party}`}>
+                {b.item_name}: {Number(b.balance_kg ?? 0)} كيلو
+              </li>
+            ))}
+          </ul>
+          <Link href="/stock/count" className="btn btn-primary w-fit text-[13px]">
+            افتح جرد
+          </Link>
+        </section>
+      )}
+
+      {draftTake && (
+        <section className="card p-4 grid gap-2">
+          <h2 className="text-[13px] font-semibold text-muted">
+            في ورقة جرد مفتوحة
+          </h2>
+          <p className="text-[13px]">
+            جرد بتاريخ {formatDate(draftTake.taken_on)} لسه ماترحّلش. لحد ما
+            يترحّل، فروق العدّ مش داخلة المخزن والأرصدة لسه على الدفتر القديم.
+          </p>
+          <Link
+            href={`/stock/count/${draftTake.id}`}
+            className="btn btn-primary w-fit text-[13px]"
+          >
+            كمّل الجرد
+          </Link>
         </section>
       )}
 

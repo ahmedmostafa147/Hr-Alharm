@@ -144,6 +144,17 @@ export function StockIcon({ className }: IconProps) {
   );
 }
 
+/** ورقة عدّ عليها علامة صح — الجرد */
+export function StocktakeIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+      <path d="M9 8h6" />
+      <path d="m9 13 2 2 4-4" />
+    </svg>
+  );
+}
+
 export function PurchasesIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

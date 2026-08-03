@@ -1186,7 +1186,7 @@ export type Database = {
       stocktake_lines: {
         Row: {
           book_kg: number
-          counted_kg: number
+          counted_kg: number | null
           id: string
           is_third_party: boolean
           material_id: string | null
@@ -1196,7 +1196,7 @@ export type Database = {
         }
         Insert: {
           book_kg?: number
-          counted_kg: number
+          counted_kg?: number | null
           id?: string
           is_third_party?: boolean
           material_id?: string | null
@@ -1206,7 +1206,7 @@ export type Database = {
         }
         Update: {
           book_kg?: number
-          counted_kg?: number
+          counted_kg?: number | null
           id?: string
           is_third_party?: boolean
           material_id?: string | null
@@ -1736,6 +1736,10 @@ export type Database = {
       is_editor: { Args: never; Returns: boolean }
       money_round: { Args: { v: number }; Returns: number }
       next_document_number: { Args: { p_sequence: string }; Returns: number }
+      post_stocktake: {
+        Args: { p_by: string; p_stocktake_id: string }
+        Returns: number
+      }
       void_bonus_batch: {
         Args: { p_batch: string; p_by: string; p_reason: string }
         Returns: number

@@ -98,12 +98,17 @@ export default async function StockPage(props: {
         <h1 className="text-lg font-bold">
           {showThirdParty ? "بضاعة الغير عندنا" : "المخزن"}
         </h1>
-        <Link
-          href={showThirdParty ? "/stock" : "/stock?show=third_party"}
-          className="btn text-[14px]"
-        >
-          {showThirdParty ? "بضاعتنا" : "بضاعة الغير"}
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href={showThirdParty ? "/stock" : "/stock?show=third_party"}
+            className="btn text-[14px]"
+          >
+            {showThirdParty ? "بضاعتنا" : "بضاعة الغير"}
+          </Link>
+          <Link href="/stock/count" className="btn text-[14px]">
+            الجرد
+          </Link>
+        </div>
       </div>
 
       {showThirdParty && (
