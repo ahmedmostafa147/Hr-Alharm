@@ -20,13 +20,23 @@ function hash(input: string): string {
   return h.toString(36).toUpperCase().padStart(6, "0").slice(-6);
 }
 
-export type DocKind = "payslip" | "statement" | "settlement" | "monthly";
+export type DocKind =
+  | "payslip"
+  | "statement"
+  | "settlement"
+  | "monthly"
+  | "production"
+  | "stock_card"
+  | "work_orders";
 
 const PREFIX: Record<DocKind, string> = {
   payslip: "PS",
   statement: "ST",
   settlement: "SE",
   monthly: "MR",
+  production: "PR",
+  stock_card: "SC",
+  work_orders: "WO",
 };
 
 /**

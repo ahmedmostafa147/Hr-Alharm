@@ -30,7 +30,7 @@ export default async function ReportsPage() {
     <div className="grid gap-4">
       <ScreenIntro
         title="التقارير"
-        what="من هنا بتطبع الورق اللي بتديه للعمال أو بتحتفظ بيه: ملخص مرتبات الشهر، وقسايم المرتب، وتقرير الغياب."
+        what="من هنا بتطبع الورق اللي بتديه للعمال أو بتحتفظ بيه: قسايم المرتب وملخص الشهر والغياب، وتقارير التشغيل والمخزن."
         steps={[
           "اختار الشهر اللي عايزه.",
           "دوس «طباعة» — الصفحة بتتظبط لمقاس A4 لوحدها، وتقدر تحفظها PDF.",
@@ -38,14 +38,36 @@ export default async function ReportsPage() {
       />
       <h1 className="text-lg font-bold">التقارير</h1>
 
-      <div className="flex gap-2 flex-wrap">
-        <Link href="/reports/payslips" className="btn text-[14px]">
-          قسايم الشهر (طباعة الكل)
-        </Link>
-        <Link href="/reports/absence" className="btn text-[14px]">
-          تقرير الغياب
-        </Link>
-      </div>
+      <section className="card p-4">
+        <h2 className="text-[14px] font-semibold mb-2">العمال والمرتبات</h2>
+        <div className="flex gap-2 flex-wrap">
+          <Link href="/reports/payslips" className="btn text-[14px]">
+            قسايم الشهر (طباعة الكل)
+          </Link>
+          <Link href="/reports/absence" className="btn text-[14px]">
+            تقرير الغياب
+          </Link>
+        </div>
+      </section>
+
+      <section className="card p-4">
+        <h2 className="text-[14px] font-semibold mb-1">التشغيل والمخزن</h2>
+        <p className="text-[13px] text-muted mb-2">
+          الأرقام دي بتطلع من التشغيلات وحركات المخزن اللي اتسجلت — مش
+          بتتكتب بالإيد في أي مكان.
+        </p>
+        <div className="flex gap-2 flex-wrap">
+          <Link href="/reports/production" className="btn text-[14px]">
+            تقرير الإنتاج والهالك
+          </Link>
+          <Link href="/reports/stock-card" className="btn text-[14px]">
+            كشف حركة صنف
+          </Link>
+          <Link href="/reports/work-orders" className="btn text-[14px]">
+            تكلفة أوامر التشغيل
+          </Link>
+        </div>
+      </section>
 
       <section className="card overflow-hidden">
         <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
