@@ -902,6 +902,7 @@ export type Database = {
     }
     Functions: {
       is_app_user: { Args: never; Returns: boolean }
+      next_document_number: { Args: { p_sequence: string }; Returns: number }
       is_editor: { Args: never; Returns: boolean }
       create_bonus_batch: {
         Args: {

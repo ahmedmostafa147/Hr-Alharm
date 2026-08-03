@@ -10,6 +10,8 @@ import { VersionLink } from "./version-link";
 import {
   AttendanceIcon,
   BonusIcon,
+  CustomersIcon,
+  InvoiceIcon,
   EmployeesIcon,
   HomeIcon,
   MoreIcon,
@@ -42,6 +44,13 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
       { href: "/transactions", label: "الحركات", Icon: TransactionsIcon },
       { href: "/bonuses", label: "المكافآت", Icon: BonusIcon },
       { href: "/payroll", label: "المرتبات", Icon: PayrollIcon },
+    ],
+  },
+  {
+    title: "المبيعات",
+    items: [
+      { href: "/customers", label: "العملاء", Icon: CustomersIcon },
+      { href: "/invoices", label: "الفواتير", Icon: InvoiceIcon },
     ],
   },
   {

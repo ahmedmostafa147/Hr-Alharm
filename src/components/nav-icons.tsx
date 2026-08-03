@@ -92,3 +92,23 @@ export function SettingsIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function CustomersIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 21V8l7-4 7 4v13" />
+      <path d="M9 21v-5h4v5" />
+      <path d="M20 21V11l-3-1.7" />
+      <path d="M2 21h20" />
+    </svg>
+  );
+}
+
+export function InvoiceIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M5 3h11l3 3v15l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21Z" />
+      <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+    </svg>
+  );
+}
