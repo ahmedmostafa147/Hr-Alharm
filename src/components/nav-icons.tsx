@@ -112,3 +112,25 @@ export function InvoiceIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function SuppliersIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M2 17V7h11v10" />
+      <path d="M13 10h4l4 4v3h-8" />
+      <circle cx="6.5" cy="17.5" r="2" />
+      <circle cx="17" cy="17.5" r="2" />
+    </svg>
+  );
+}
+
+export function PurchasesIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8" />
+      <path d="M2 8h20l-2-4H4Z" />
+      <path d="M12 11v6" />
+      <path d="m9 14 3 3 3-3" />
+    </svg>
+  );
+}

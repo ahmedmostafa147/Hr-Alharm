@@ -278,6 +278,46 @@ export type Database = {
           },
         ]
       }
+      suppliers: {
+        Row: { address: string | null; created_at: string; id: string; is_active: boolean; is_vat: boolean; name: string; notes: string | null; phone: string | null; tax_number: string | null }
+        Insert: { address?: string | null; created_at?: string; id?: string; is_active?: boolean; is_vat?: boolean; name: string; notes?: string | null; phone?: string | null; tax_number?: string | null }
+        Update: { address?: string | null; created_at?: string; id?: string; is_active?: boolean; is_vat?: boolean; name?: string; notes?: string | null; phone?: string | null; tax_number?: string | null }
+        Relationships: []
+      }
+      material_items: {
+        Row: { category: string; created_at: string; id: string; is_active: boolean; name: string; sort_order: number; unit: string }
+        Insert: { category: string; created_at?: string; id?: string; is_active?: boolean; name: string; sort_order?: number; unit?: string }
+        Update: { category?: string; created_at?: string; id?: string; is_active?: boolean; name?: string; sort_order?: number; unit?: string }
+        Relationships: []
+      }
+      purchase_invoices: {
+        Row: { created_at: string; created_by: string; id: string; invoice_date: string; is_voided: boolean; kind: string; notes: string | null; number: number; subtotal: number; supplier_id: string; supplier_ref: string | null; total: number; vat_amount: number; vat_rate: number; voided_at: string | null; voided_by: string | null; voided_reason: string | null }
+        Insert: { created_at?: string; created_by: string; id?: string; invoice_date: string; is_voided?: boolean; kind: string; notes?: string | null; number: number; subtotal?: number; supplier_id: string; supplier_ref?: string | null; total?: number; vat_amount?: number; vat_rate?: number; voided_at?: string | null; voided_by?: string | null; voided_reason?: string | null }
+        Update: { created_at?: string; created_by?: string; id?: string; invoice_date?: string; is_voided?: boolean; kind?: string; notes?: string | null; number?: number; subtotal?: number; supplier_id?: string; supplier_ref?: string | null; total?: number; vat_amount?: number; vat_rate?: number; voided_at?: string | null; voided_by?: string | null; voided_reason?: string | null }
+        Relationships: [
+          { foreignKeyName: "purchase_invoices_supplier_id_fkey"; columns: ["supplier_id"]; isOneToOne: false; referencedRelation: "suppliers"; referencedColumns: ["id"] },
+          { foreignKeyName: "purchase_invoices_supplier_id_fkey"; columns: ["supplier_id"]; isOneToOne: false; referencedRelation: "supplier_balances"; referencedColumns: ["id"] },
+        ]
+      }
+      purchase_items: {
+        Row: { description: string | null; id: string; line_total: number; material_id: string; purchase_id: string; quantity_kg: number; sort_order: number; unit_price: number }
+        Insert: { description?: string | null; id?: string; line_total: number; material_id: string; purchase_id: string; quantity_kg: number; sort_order?: number; unit_price: number }
+        Update: { description?: string | null; id?: string; line_total?: number; material_id?: string; purchase_id?: string; quantity_kg?: number; sort_order?: number; unit_price?: number }
+        Relationships: [
+          { foreignKeyName: "purchase_items_purchase_id_fkey"; columns: ["purchase_id"]; isOneToOne: false; referencedRelation: "purchase_invoices"; referencedColumns: ["id"] },
+          { foreignKeyName: "purchase_items_material_id_fkey"; columns: ["material_id"]; isOneToOne: false; referencedRelation: "material_items"; referencedColumns: ["id"] },
+        ]
+      }
+      supplier_ledger: {
+        Row: { amount: number; description: string | null; entry_date: string; entry_type: string; id: string; is_voided: boolean; purchase_id: string | null; recorded_at: string; recorded_by: string; supplier_id: string; voided_at: string | null; voided_by: string | null; voided_reason: string | null }
+        Insert: { amount: number; description?: string | null; entry_date: string; entry_type: string; id?: string; is_voided?: boolean; purchase_id?: string | null; recorded_at?: string; recorded_by: string; supplier_id: string; voided_at?: string | null; voided_by?: string | null; voided_reason?: string | null }
+        Update: { amount?: number; description?: string | null; entry_date?: string; entry_type?: string; id?: string; is_voided?: boolean; purchase_id?: string | null; recorded_at?: string; recorded_by?: string; supplier_id?: string; voided_at?: string | null; voided_by?: string | null; voided_reason?: string | null }
+        Relationships: [
+          { foreignKeyName: "supplier_ledger_supplier_id_fkey"; columns: ["supplier_id"]; isOneToOne: false; referencedRelation: "suppliers"; referencedColumns: ["id"] },
+          { foreignKeyName: "supplier_ledger_supplier_id_fkey"; columns: ["supplier_id"]; isOneToOne: false; referencedRelation: "supplier_balances"; referencedColumns: ["id"] },
+          { foreignKeyName: "supplier_ledger_purchase_id_fkey"; columns: ["purchase_id"]; isOneToOne: false; referencedRelation: "purchase_invoices"; referencedColumns: ["id"] },
+        ]
+      }
       app_users: {
         Row: {
           created_at: string
@@ -888,6 +928,10 @@ export type Database = {
           name: string | null
           oldest_invoice_date: string | null
         }
+        Relationships: []
+      }
+      supplier_balances: {
+        Row: { balance: number | null; id: string | null; is_active: boolean | null; name: string | null; oldest_purchase_date: string | null }
         Relationships: []
       }
       employee_balances: {

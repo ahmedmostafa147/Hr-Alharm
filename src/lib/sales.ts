@@ -65,16 +65,34 @@ export function vatAmount(subtotal: bigint, ratePercent: string | number) {
 
 export const ENTRY_LABEL: Record<string, string> = {
   invoice: "فاتورة",
+  purchase: "فاتورة شراء",
   payment: "تحصيل",
   return: "مرتجع",
   opening_balance: "رصيد افتتاحي",
   adjustment: "تسوية",
 };
 
+/** نفس القايمة بس من ناحية المورد — «تحصيل» هناك بقى «دفعة» هنا */
+export const SUPPLIER_ENTRY_LABEL: Record<string, string> = {
+  ...ENTRY_LABEL,
+  payment: "دفعة",
+  return: "مرتجع مشتريات",
+};
+
 /** الرصيد بالكلام — أوضح من الاعتماد على اللون لوحده */
 export function balanceLabel(balance: bigint): string {
   if (balance > 0n) return "عليه";
   if (balance < 0n) return "له";
+  return "متساوي";
+}
+
+/**
+ * رصيد المورد بالكلام. مقلوب عن العميل: الموجب هنا معناه إحنا اللي
+ * علينا، مش هو. «عليه» على شاشة مورد بتقرا غلط تمامًا.
+ */
+export function supplierBalanceLabel(balance: bigint): string {
+  if (balance > 0n) return "علينا";
+  if (balance < 0n) return "لينا";
   return "متساوي";
 }
 

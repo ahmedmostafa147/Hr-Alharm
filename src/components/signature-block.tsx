@@ -11,8 +11,8 @@ export function SignatureBlock({
   signer = "العامل",
 }: {
   note?: string;
-  /** مين بيوقّع: «العامل» ولا «العميل» */
-  signer?: "العامل" | "العميل";
+  /** مين بيوقّع: العامل ولا العميل ولا المورد */
+  signer?: "العامل" | "العميل" | "المورد";
 }) {
   return (
     <div className="avoid-break mt-8 pt-4 border-t border-line grid gap-6 sm:grid-cols-2">

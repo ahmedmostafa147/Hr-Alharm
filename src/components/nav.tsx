@@ -16,8 +16,10 @@ import {
   HomeIcon,
   MoreIcon,
   PayrollIcon,
+  PurchasesIcon,
   ReportsIcon,
   SettingsIcon,
+  SuppliersIcon,
   TransactionsIcon,
 } from "./nav-icons";
 
@@ -51,6 +53,13 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     items: [
       { href: "/customers", label: "العملاء", Icon: CustomersIcon },
       { href: "/invoices", label: "الفواتير", Icon: InvoiceIcon },
+    ],
+  },
+  {
+    title: "المشتريات",
+    items: [
+      { href: "/suppliers", label: "الموردين", Icon: SuppliersIcon },
+      { href: "/purchases", label: "فواتير الشراء", Icon: PurchasesIcon },
     ],
   },
   {
