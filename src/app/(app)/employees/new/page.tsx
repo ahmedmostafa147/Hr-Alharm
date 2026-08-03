@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { ViewerNote } from "@/components/viewer-note";
 import { EmployeeForm } from "../employee-form";
@@ -10,9 +10,9 @@ export default async function NewEmployeePage() {
   return (
     <div className="grid gap-3 max-w-xl">
       <div className="flex items-center gap-2">
-        <Link href="/employees" className="btn text-[14px]">
+        <BtnLink href="/employees" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">موظف جديد</h1>
       </div>
 

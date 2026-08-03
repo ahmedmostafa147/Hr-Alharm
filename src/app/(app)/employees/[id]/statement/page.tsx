@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
@@ -72,9 +72,9 @@ export default async function StatementPage(props: {
     <div className="grid gap-4">
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href={`/employees/${id}`} className="btn text-[14px]">
+          <BtnLink href={`/employees/${id}`} className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">كشف حساب</h1>
         </div>
         <PrintButton label="طباعة / حفظ PDF" />
@@ -110,9 +110,9 @@ export default async function StatementPage(props: {
         <button className="btn text-[14px]" type="submit">
           عرض
         </button>
-        <Link href={`/employees/${id}/statement`} className="btn text-[14px]">
+        <BtnLink href={`/employees/${id}/statement`} className="text-[14px]">
           من البداية
-        </Link>
+        </BtnLink>
       </form>
 
       {/* ده اللي بيتطبع */}

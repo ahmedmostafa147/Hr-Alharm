@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
@@ -41,14 +42,14 @@ export default async function InvoicesPage(props: {
         </h1>
         <div className="flex gap-2">
           {customer && (
-            <Link href="/invoices" className="btn text-[14px]">
+            <BtnLink href="/invoices" className="text-[14px]">
               كل العملاء
-            </Link>
+            </BtnLink>
           )}
           {isEditor && (
-            <Link href="/invoices/new" className="btn btn-primary text-[14px]">
+            <BtnLink variant="primary" href="/invoices/new" className="text-[14px]">
               + فاتورة جديدة
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>

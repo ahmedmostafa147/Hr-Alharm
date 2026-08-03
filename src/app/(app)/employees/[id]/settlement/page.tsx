@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { ViewerNote } from "@/components/viewer-note";
@@ -41,9 +41,9 @@ export default async function SettlementPage(props: {
     return (
       <div className="grid gap-3 max-w-xl">
         <div className="flex items-center gap-2">
-          <Link href={`/employees/${id}`} className="btn text-[14px]">
+          <BtnLink href={`/employees/${id}`} className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">إنهاء الخدمة</h1>
         </div>
         <div className="card p-4 text-[14px]">
@@ -51,12 +51,9 @@ export default async function SettlementPage(props: {
           <p className="text-muted">
             لو خدمته اتنهت بتصفية، تقدر تشوف تفاصيلها في كشف الحساب.
           </p>
-          <Link
-            href={`/employees/${id}/statement`}
-            className="btn btn-primary text-[14px] mt-3"
-          >
+          <BtnLink variant="primary" href={`/employees/${id}/statement`} className="text-[14px] mt-3">
             كشف الحساب
-          </Link>
+          </BtnLink>
         </div>
       </div>
     );
@@ -81,9 +78,9 @@ export default async function SettlementPage(props: {
   return (
     <div className="grid gap-4 max-w-3xl">
       <div className="flex items-center gap-2 flex-wrap">
-        <Link href={`/employees/${id}`} className="btn text-[14px]">
+        <BtnLink href={`/employees/${id}`} className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">إنهاء خدمة — {employee.name}</h1>
       </div>
 

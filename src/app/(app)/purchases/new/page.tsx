@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { loadSettings } from "@/lib/settings";
@@ -51,9 +51,9 @@ export default async function NewPurchasePage(props: {
       />
 
       <div className="flex items-center gap-2">
-        <Link href="/purchases" className="btn text-[14px]">
+        <BtnLink href="/purchases" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">فاتورة شراء جديدة</h1>
       </div>
 
@@ -64,9 +64,9 @@ export default async function NewPurchasePage(props: {
       ) : suppliers.length === 0 ? (
         <div className="card p-6 text-center text-[14px]">
           <p className="text-muted mb-3">لازم تضيف مورد الأول.</p>
-          <Link href="/suppliers/new" className="btn btn-primary text-[14px]">
+          <BtnLink variant="primary" href="/suppliers/new" className="text-[14px]">
             إضافة مورد
-          </Link>
+          </BtnLink>
         </div>
       ) : (
         <PurchaseForm

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { loadSettings } from "@/lib/settings";
@@ -63,12 +63,9 @@ export default async function AllPayslips(props: {
 
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link
-            href={`/payroll?year=${year}&month=${month}`}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={`/payroll?year=${year}&month=${month}`} className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">
             قسايم {monthLabel(year, month)}
             <span className="text-muted font-normal text-[14px] mr-2">
@@ -86,12 +83,9 @@ export default async function AllPayslips(props: {
               ? "الشهر مقفول بس مفيش قسايم."
               : `${monthLabel(year, month)} لسه ما اتقفلش، فمفيش قسايم.`}
           </p>
-          <Link
-            href={`/payroll?year=${year}&month=${month}`}
-            className="btn btn-primary text-[14px]"
-          >
+          <BtnLink variant="primary" href={`/payroll?year=${year}&month=${month}`} className="text-[14px]">
             افتح شاشة المرتبات
-          </Link>
+          </BtnLink>
         </div>
       ) : (
         rows.map((slip, i) => (

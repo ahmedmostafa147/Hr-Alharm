@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { ViewerNote } from "@/components/viewer-note";
 import { SupplierForm } from "../supplier-form";
@@ -11,9 +11,9 @@ export default async function NewSupplierPage() {
   return (
     <div className="grid gap-3 max-w-xl">
       <div className="flex items-center gap-2">
-        <Link href="/suppliers" className="btn text-[14px]">
+        <BtnLink href="/suppliers" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">مورد جديد</h1>
       </div>
 

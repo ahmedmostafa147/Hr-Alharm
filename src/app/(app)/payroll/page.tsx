@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -127,18 +128,12 @@ export default async function PayrollPage(props: {
           المرتبات — {monthLabel(year, month)}
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={`/payroll?year=${prev.y}&month=${prev.m}`}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={`/payroll?year=${prev.y}&month=${prev.m}`} className="text-[14px]">
             ← اللي قبله
-          </Link>
-          <Link
-            href={`/payroll?year=${next.y}&month=${next.m}`}
-            className="btn text-[14px]"
-          >
+          </BtnLink>
+          <BtnLink href={`/payroll?year=${next.y}&month=${next.m}`} className="text-[14px]">
             اللي بعده →
-          </Link>
+          </BtnLink>
         </div>
       </div>
 
@@ -151,18 +146,12 @@ export default async function PayrollPage(props: {
             الإقفال ومش بيتغير لو عدّلت المرتبات دلوقتي.
           </span>
           <div className="mt-2 flex gap-2 flex-wrap">
-            <Link
-              href={`/reports/payslips?year=${year}&month=${month}`}
-              className="btn btn-primary text-[13px]"
-            >
+            <BtnLink variant="primary" href={`/reports/payslips?year=${year}&month=${month}`} className="text-[13px]">
               اطبع قسايم الشهر كلها
-            </Link>
-            <Link
-              href={`/reports/monthly?year=${year}&month=${month}`}
-              className="btn text-[13px]"
-            >
+            </BtnLink>
+            <BtnLink href={`/reports/monthly?year=${year}&month=${month}`} className="text-[13px]">
               ملخص الشهر
-            </Link>
+            </BtnLink>
           </div>
         </div>
       ) : (
@@ -257,12 +246,9 @@ export default async function PayrollPage(props: {
                     </td>
                     {isFinalized && (
                       <td>
-                        <Link
-                          href={`/reports/payslip/${r.payslip_id}`}
-                          className="btn !px-2 !py-0.5 text-[13px]"
-                        >
+                        <BtnLink href={`/reports/payslip/${r.payslip_id}`} className="!px-2 !py-0.5 text-[13px]">
                           القسيمة
-                        </Link>
+                        </BtnLink>
                       </td>
                     )}
                   </tr>

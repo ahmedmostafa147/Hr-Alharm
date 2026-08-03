@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { ScreenIntro } from "@/components/screen-intro";
@@ -101,18 +101,15 @@ export default async function StockPage(props: {
           {showThirdParty ? "بضاعة الغير عندنا" : "المخزن"}
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={showThirdParty ? "/stock" : "/stock?show=third_party"}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={showThirdParty ? "/stock" : "/stock?show=third_party"} className="text-[14px]">
             {showThirdParty ? "بضاعتنا" : "بضاعة الغير"}
-          </Link>
-          <Link href="/stock/count" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/stock/count" className="text-[14px]">
             الجرد
-          </Link>
-          <Link href="/stock/third-party" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/stock/third-party" className="text-[14px]">
             استلام بضاعة الغير
-          </Link>
+          </BtnLink>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { ScreenIntro } from "@/components/screen-intro";
@@ -68,12 +68,12 @@ export default async function ThirdPartyPage() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">بضاعة الغير</h1>
         <div className="flex gap-2">
-          <Link href="/stock?show=third_party" className="btn text-[14px]">
+          <BtnLink href="/stock?show=third_party" className="text-[14px]">
             أرصدتها
-          </Link>
-          <Link href="/stock" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/stock" className="text-[14px]">
             المخزن
-          </Link>
+          </BtnLink>
         </div>
       </div>
 

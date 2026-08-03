@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -42,9 +42,9 @@ export default async function BonusesPage() {
       />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">المكافآت الجماعية</h1>
-        <Link href="/transactions" className="btn text-[14px]">
+        <BtnLink href="/transactions" className="text-[14px]">
           مكافأة لموظف واحد
-        </Link>
+        </BtnLink>
       </div>
 
       <section className="card p-4">

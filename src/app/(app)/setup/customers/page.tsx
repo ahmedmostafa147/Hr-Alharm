@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -53,13 +53,13 @@ export default async function CustomerOpeningsPage() {
       />
 
       <div className="flex items-center gap-2 flex-wrap">
-        <Link href="/settings" className="btn text-[14px]">
+        <BtnLink href="/settings" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">أرصدة العملاء الافتتاحية</h1>
-        <Link href="/setup/suppliers" className="btn text-[14px] ms-auto">
+        <BtnLink href="/setup/suppliers" className="text-[14px] ms-auto">
           أرصدة الموردين
-        </Link>
+        </BtnLink>
       </div>
 
       <div className="card p-4 text-[14px]">
@@ -76,9 +76,9 @@ export default async function CustomerOpeningsPage() {
             لازم تضيف العملاء الأول قبل ما تدخل أرصدتهم.
           </p>
           {isEditor && (
-            <Link href="/customers/new" className="btn btn-primary">
+            <BtnLink variant="primary" href="/customers/new">
               إضافة عميل
-            </Link>
+            </BtnLink>
           )}
         </div>
       ) : isEditor ? (

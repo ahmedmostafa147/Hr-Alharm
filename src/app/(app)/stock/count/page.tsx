@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { ScreenIntro } from "@/components/screen-intro";
@@ -38,9 +39,9 @@ export default async function StocktakeListPage() {
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الجرد</h1>
-        <Link href="/stock" className="btn text-[14px]">
+        <BtnLink href="/stock" className="text-[14px]">
           المخزن
-        </Link>
+        </BtnLink>
       </div>
 
       {draft ? (
@@ -49,12 +50,9 @@ export default async function StocktakeListPage() {
             في ورقة جرد مفتوحة بتاريخ{" "}
             <strong>{formatDate(draft.taken_on)}</strong> لسه ماترحّلتش.
           </p>
-          <Link
-            href={`/stock/count/${draft.id}`}
-            className="btn btn-primary w-fit text-[14px]"
-          >
+          <BtnLink variant="primary" href={`/stock/count/${draft.id}`} className="w-fit text-[14px]">
             كمّل الجرد
-          </Link>
+          </BtnLink>
         </section>
       ) : (
         isEditor && <StartForm today={today} />

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -75,9 +75,9 @@ export default async function StocktakePage(props: {
             )}
           </p>
         </div>
-        <Link href="/stock/count" className="btn text-[14px]">
+        <BtnLink href="/stock/count" className="text-[14px]">
           كل الجرد
-        </Link>
+        </BtnLink>
       </div>
 
       {take.notes && (

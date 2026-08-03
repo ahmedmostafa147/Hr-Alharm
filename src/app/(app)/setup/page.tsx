@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -43,9 +43,9 @@ export default async function SetupPage() {
         warning="دي أخطر خطوة في النظام كله. لو دخلت رقم غلط هنا، كل الحسابات بعد كده هتبني عليه ومحدش هيكتشف غير بعد شهور. النظام بيرفض يسجّل رصيد افتتاحي لعامل ليه واحد مسجّل قبل كده — لو محتاج تعدّل، الغي القديم من كشف الحساب الأول."
       />
       <div className="flex items-center gap-2">
-        <Link href="/settings" className="btn text-[14px]">
+        <BtnLink href="/settings" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">الأرصدة الافتتاحية</h1>
       </div>
 
@@ -68,9 +68,9 @@ export default async function SetupPage() {
             لازم تضيف الموظفين الأول قبل ما تدخل أرصدتهم.
           </p>
           {isEditor && (
-            <Link href="/employees/new" className="btn btn-primary">
+            <BtnLink variant="primary" href="/employees/new">
               إضافة موظف
-            </Link>
+            </BtnLink>
           )}
         </div>
       ) : isEditor ? (

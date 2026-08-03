@@ -376,3 +376,11 @@ body {
     margin-inline-start: 8px;
   }
 }
+
+/* السهم الافتراضي بتاع <details> بيبان غلط في RTL — بنستعمل سهم بنرسمه */
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::marker {
+  content: "";
+}

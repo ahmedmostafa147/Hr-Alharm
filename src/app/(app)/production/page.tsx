@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { ScreenIntro } from "@/components/screen-intro";
@@ -58,16 +59,13 @@ export default async function ProductionPage(props: {
           </span>
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={showAll ? "/production" : "/production?show=all"}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={showAll ? "/production" : "/production?show=all"} className="text-[14px]">
             {showAll ? "الشغّالة بس" : "كل الأوامر"}
-          </Link>
+          </BtnLink>
           {isEditor && (
-            <Link href="/production/new" className="btn btn-primary text-[14px]">
+            <BtnLink variant="primary" href="/production/new" className="text-[14px]">
               + أمر تشغيل
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>

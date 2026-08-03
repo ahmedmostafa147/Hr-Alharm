@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { ViewerNote } from "@/components/viewer-note";
 import { CustomerForm } from "../customer-form";
@@ -11,9 +11,9 @@ export default async function NewCustomerPage() {
   return (
     <div className="grid gap-3 max-w-xl">
       <div className="flex items-center gap-2">
-        <Link href="/customers" className="btn text-[14px]">
+        <BtnLink href="/customers" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">عميل جديد</h1>
       </div>
 

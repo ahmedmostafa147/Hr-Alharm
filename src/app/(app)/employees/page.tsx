@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
@@ -72,12 +73,9 @@ export default async function EmployeesPage(props: {
           بحث
         </button>
         {query && (
-          <Link
-            href={showArchived ? "/employees?show=archived" : "/employees"}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={showArchived ? "/employees?show=archived" : "/employees"} className="text-[14px]">
             إلغاء البحث
-          </Link>
+          </BtnLink>
         )}
       </form>
 
@@ -89,16 +87,13 @@ export default async function EmployeesPage(props: {
           </span>
         </h1>
         <div className="flex gap-2">
-          <Link
-            href={showArchived ? "/employees" : "/employees?show=archived"}
-            className="btn text-[14px]"
-          >
+          <BtnLink href={showArchived ? "/employees" : "/employees?show=archived"} className="text-[14px]">
             {showArchived ? "النشطين" : "المؤرشفين"}
-          </Link>
+          </BtnLink>
           {isEditor && (
-            <Link href="/employees/new" className="btn btn-primary text-[14px]">
+            <BtnLink variant="primary" href="/employees/new" className="text-[14px]">
               + موظف جديد
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>

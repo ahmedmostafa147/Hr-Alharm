@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -74,9 +75,9 @@ export default async function SupplierPage(props: {
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <Link href="/suppliers" className="btn text-[14px]">
+        <BtnLink href="/suppliers" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">{supplier.name}</h1>
         {supplier.is_vat && (
           <span className="text-[12px] text-gold border border-gold/50 rounded px-1.5 py-0.5">
@@ -84,16 +85,13 @@ export default async function SupplierPage(props: {
           </span>
         )}
         <div className="ms-auto flex gap-2">
-          <Link href={`/suppliers/${id}/statement`} className="btn text-[14px]">
+          <BtnLink href={`/suppliers/${id}/statement`} className="text-[14px]">
             كشف الحساب
-          </Link>
+          </BtnLink>
           {isEditor && (
-            <Link
-              href={`/purchases/new?supplier=${id}`}
-              className="btn btn-primary text-[14px]"
-            >
+            <BtnLink variant="primary" href={`/purchases/new?supplier=${id}`} className="text-[14px]">
               فاتورة شراء
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>

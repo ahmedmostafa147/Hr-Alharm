@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { loadSettings, restDays, DAY_NAMES } from "@/lib/settings";
@@ -50,9 +50,9 @@ export default async function AttendancePage(props: {
       />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الحضور</h1>
-        <Link href="/attendance/month" className="btn text-[14px]">
+        <BtnLink href="/attendance/month" className="text-[14px]">
           الشبكة الشهرية
-        </Link>
+        </BtnLink>
       </div>
 
       <AttendanceDay

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { loadSettings } from "@/lib/settings";
@@ -146,19 +146,15 @@ export default async function ProductionReport(props: {
 
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href="/reports" className="btn text-[14px]">
+          <BtnLink href="/reports" className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">إنتاج {monthLabel(year, month)}</h1>
         </div>
         <div className="flex gap-2">
-          <Link
-            href={`/reports/production/export?year=${year}&month=${month}`}
-            className="btn text-[14px]"
-            prefetch={false}
-          >
+          <BtnLink href={`/reports/production/export?year=${year}&month=${month}`} className="text-[14px]" prefetch={false}>
             تصدير Excel
-          </Link>
+          </BtnLink>
           <PrintButton label="طباعة / حفظ PDF" />
         </div>
       </div>

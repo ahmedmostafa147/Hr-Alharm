@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { loadSettings, restDays, DAY_NAMES } from "@/lib/settings";
 import { monthRange, monthLabel, daysInMonth } from "@/lib/dates";
@@ -75,24 +76,18 @@ export default async function MonthGridPage(props: {
         <h1 className="text-lg font-bold">
           الشبكة الشهرية — {monthLabel(year, month)}
         </h1>
-        <Link href="/attendance" className="btn btn-primary text-[14px]">
+        <BtnLink variant="primary" href="/attendance" className="text-[14px]">
           تسجيل الحضور
-        </Link>
+        </BtnLink>
       </div>
 
       <div className="flex items-center gap-2">
-        <Link
-          href={`/attendance/month?year=${prev.y}&month=${prev.m}`}
-          className="btn text-[14px]"
-        >
+        <BtnLink href={`/attendance/month?year=${prev.y}&month=${prev.m}`} className="text-[14px]">
           ← الشهر اللي قبله
-        </Link>
-        <Link
-          href={`/attendance/month?year=${next.y}&month=${next.m}`}
-          className="btn text-[14px]"
-        >
+        </BtnLink>
+        <BtnLink href={`/attendance/month?year=${next.y}&month=${next.m}`} className="text-[14px]">
           الشهر اللي بعده →
-        </Link>
+        </BtnLink>
       </div>
 
       {(employees ?? []).length === 0 ? (

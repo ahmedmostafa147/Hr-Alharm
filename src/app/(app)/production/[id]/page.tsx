@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -165,9 +165,9 @@ export default async function WorkOrderPage(props: {
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-2 flex-wrap">
-        <Link href="/production" className="btn text-[14px]">
+        <BtnLink href="/production" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">
           أمر تشغيل رقم <span className="num">{order.number}</span>
         </h1>
@@ -271,20 +271,14 @@ export default async function WorkOrderPage(props: {
                     <span className="text-[13px] pos">
                       اتحاسب عليه بفاتورة.
                     </span>
-                    <Link
-                      href={`/invoices/${order.tolling_invoice_id}`}
-                      className="btn text-[13px]"
-                    >
+                    <BtnLink href={`/invoices/${order.tolling_invoice_id}`} className="text-[13px]">
                       افتح الفاتورة
-                    </Link>
+                    </BtnLink>
                   </div>
                 ) : isEditor && tollingItemId && order.customers?.id ? (
-                  <Link
-                    href={`/invoices/new?customer=${order.customers.id}&item=${tollingItemId}&qty=${finished}&price=${(Number(order.tolling_rate) / 100).toFixed(2)}&desc=${encodeURIComponent(`مصنعية أمر رقم ${order.number}`)}&order=${order.id}`}
-                    className="btn btn-primary w-fit text-[14px]"
-                  >
+                  <BtnLink variant="primary" href={`/invoices/new?customer=${order.customers.id}&item=${tollingItemId}&qty=${finished}&price=${(Number(order.tolling_rate) / 100).toFixed(2)}&desc=${encodeURIComponent(`مصنعية أمر رقم ${order.number}`)}&order=${order.id}`} className="w-fit text-[14px]">
                     اعمل فاتورة المصنعية
-                  </Link>
+                  </BtnLink>
                 ) : (
                   <p className="text-[13px] text-muted">
                     {!order.customers?.id
@@ -295,12 +289,9 @@ export default async function WorkOrderPage(props: {
               ) : order.tolling_purchase_id ? (
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[13px] pos">اتحاسب بفاتورة شراء.</span>
-                  <Link
-                    href={`/purchases/${order.tolling_purchase_id}`}
-                    className="btn text-[13px]"
-                  >
+                  <BtnLink href={`/purchases/${order.tolling_purchase_id}`} className="text-[13px]">
                     افتح الفاتورة
-                  </Link>
+                  </BtnLink>
                 </div>
               ) : (
                 <p className="text-[13px] text-muted">

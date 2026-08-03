@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -77,9 +78,9 @@ export default async function TransactionsPage() {
       />
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-lg font-bold">الحركات</h1>
-        <Link href="/bonuses" className="btn text-[14px]">
+        <BtnLink href="/bonuses" className="text-[14px]">
           مكافأة جماعية
-        </Link>
+        </BtnLink>
       </div>
 
       <section className="card p-4">

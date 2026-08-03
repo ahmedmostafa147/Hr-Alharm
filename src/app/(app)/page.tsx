@@ -8,6 +8,55 @@ import { loadSettings, settingBig, restDays } from "@/lib/settings";
 import { findAttendanceGaps } from "@/lib/attendance-gaps";
 import { formatDate } from "@/lib/dates";
 import { referenceSalary, type SalaryComponent } from "@/lib/ledger";
+import { Section, Stat } from "@/components/section";
+import { BtnLink } from "@/components/btn-link";
+
+/** عنوان قسم — بيفصل مجموعات الشاشة عن بعضها */
+function Group({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-3">
+      <h2 className="text-[13px] font-semibold text-muted border-b border-line pb-1.5">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** تنبيه بعنوان وشرح وأزرار — شكل واحد لكل التنبيهات */
+function Alert({
+  tone,
+  title,
+  body,
+  actions,
+}: {
+  tone: "danger" | "warn";
+  title: React.ReactNode;
+  body: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`card p-4 ${
+        tone === "danger" ? "border-negative" : "border-gold/50 bg-surface"
+      }`}
+    >
+      <p
+        className={`text-[14px] font-bold mb-1 ${tone === "danger" ? "neg" : ""}`}
+      >
+        {title}
+      </p>
+      <p className="text-[13px] text-muted leading-relaxed">{body}</p>
+      {actions && <div className="flex gap-2 flex-wrap mt-3">{actions}</div>}
+    </div>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -265,407 +314,411 @@ export default async function Dashboard() {
     .slice(0, 5);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-6">
       {/*
-        تذكير الحضور فوق كل حاجة.
+        التنبيهات فوق كل حاجة، وأخطرها فوق.
 
-        ده الفعل الوحيد اللي لازم يتعمل **كل يوم**، وباقي الشاشات
-        بتستحمل التأجيل. اليوم اللي بيفوت مفيش طريقة ترجّعه غير
-        الذاكرة، وإقفال الشهر مالوش رجوع — فاليوم الناقص بيتحوّل
-        مرتب ناقص لعامل والخلاف بيبان بعد شهور.
+        تسجيل الحضور هو الفعل الوحيد اللي لازم يتعمل **كل يوم**، وباقي
+        الشاشات بتستحمل التأجيل. اليوم اللي بيفوت مفيش طريقة ترجّعه غير
+        الذاكرة، وإقفال الشهر مالوش رجوع.
       */}
-      {attendanceDue && (
-        <div className="card p-4 border-negative">
-          <p className="text-[15px] font-bold neg mb-1">
-            {recordedToday === 0
-              ? "لسه ما سجلتش حضور النهاردة"
-              : "حضور النهاردة لسه ما خلصش"}
-          </p>
-          <p className="text-[13px] text-muted mb-3">
-            {recordedToday === 0 ? (
-              <>
-                <span className="num">{balances.length}</span> عامل لسه محصلهمش
-                تسجيل.
-              </>
-            ) : (
-              <>
-                اتسجّل <span className="num">{recordedToday}</span> من{" "}
-                <span className="num">{balances.length}</span> — فاضل{" "}
-                <span className="num">{balances.length - recordedToday}</span>.
-              </>
-            )}{" "}
-            لو اليوم فات من غير تسجيل، مفيش طريقة تعرف مين كان موجود غير إنك
-            تفتكر.
-          </p>
-          <Link href="/attendance" className="btn btn-primary">
-            {recordedToday === 0 ? "سجّل حضور النهاردة" : "كمّل حضور النهاردة"}
-          </Link>
-        </div>
-      )}
-
-      {balances.length > 0 && olderGaps.length > 0 && (
-        <div className="card p-3 bg-surface border-gold/50">
-          <p className="text-[14px] font-semibold mb-1">
-            <span className="num">{olderGaps.length}</span>{" "}
-            {olderGaps.length === 1 ? "يوم شغل" : "أيام شغل"} فاتت من غير تسجيل
-            حضور
-          </p>
-          <p className="text-[13px] text-muted mb-2">
-            {olderGaps
-              .slice(-5)
-              .map((d) => formatDate(d))
-              .join(" · ")}
-            {olderGaps.length > 5 ? " …" : ""}
-          </p>
-          <div className="flex gap-2 flex-wrap">
-            {olderGaps.slice(-3).map((d) => (
-              <Link
-                key={d}
-                href={`/attendance?date=${d}`}
-                className="btn text-[13px]"
-              >
-                <span className="num">{formatDate(d)}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* بيظهر بعد ما الأرصدة الافتتاحية تتدخل — قبل كده الأولوية ليها */}
-      {openingDone && prevMonthOpen && (
-        <div className="card p-3 bg-surface border-gold/50">
-          <p className="text-[14px] font-semibold mb-1">
-            {monthLabel(prevYear, prevMonth)} خلص ولسه ما اتقفلش
-          </p>
-          <p className="text-[13px] text-muted mb-2">
-            من غير إقفال، مرتبات الشهر ده ما اتقيدتش في حسابات العمال ومفيش
-            قسايم اتطلعت.
-          </p>
-          <Link
-            href={`/payroll?year=${prevYear}&month=${prevMonth}`}
-            className="btn btn-primary text-[13px]"
-          >
-            افتح مرتبات {monthLabel(prevYear, prevMonth)}
-          </Link>
-        </div>
-      )}
-
-      {!openingDone && (
-        <div className="card p-3 border-negative">
-          <p className="text-[14px] font-semibold neg mb-1">
-            الأرصدة الافتتاحية لسه ما اتدخلتش
-          </p>
-          <p className="text-[13px] text-muted mb-2">
-            لو في مستحقات لعمال أو سلف عليهم قبل ما تستخدم النظام، لازم تدخلها
-            الأول — من غيرها كل الأرصدة هتبدأ من صفر وهتبقى غلط.
-          </p>
-          <Link href="/setup" className="btn btn-primary text-[13px]">
-            إدخال الأرصدة الافتتاحية
-          </Link>
-        </div>
-      )}
-
-      {(customerOpeningMissing || supplierOpeningMissing) && (
-        <div className="card p-3 border-negative">
-          <p className="text-[14px] font-semibold neg mb-1">
-            {customerOpeningMissing && supplierOpeningMissing
-              ? "أرصدة العملاء والموردين الافتتاحية لسه ما اتدخلتش"
-              : customerOpeningMissing
-                ? "أرصدة العملاء الافتتاحية لسه ما اتدخلتش"
-                : "أرصدة الموردين الافتتاحية لسه ما اتدخلتش"}
-          </p>
-          <p className="text-[13px] text-muted mb-2">
-            اللي كان عليهم أو علينا قبل النظام مش متسجّل، والأرصدة اللي بتشوفها
-            بتحسب الفواتير اللي اتكتبت هنا وبس.
-          </p>
-          <div className="flex gap-2 flex-wrap">
-            {customerOpeningMissing && (
-              <Link href="/setup/customers" className="btn btn-primary text-[13px]">
-                أرصدة العملاء
-              </Link>
-            )}
-            {supplierOpeningMissing && (
-              <Link href="/setup/suppliers" className="btn btn-primary text-[13px]">
-                أرصدة الموردين
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* المبيعات والمشتريات: الفلوس اللي بره المصنع رايحة وجاية */}
-      {hasSalesData && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <section className="card p-4">
-            <h2 className="text-[13px] font-semibold text-muted mb-1">
-              مطلوب من العملاء
-            </h2>
-            <BigMoney value={dueFromCustomers} />
-            <p className="text-[13px] text-muted mt-1.5">
-              فلوس بضاعة خرجت من المصنع ولسه ما اتحصلتش.
-            </p>
-            <Link
-              href="/customers"
-              className="btn text-[13px] mt-2 inline-block"
-            >
-              العملاء
-            </Link>
-          </section>
-
-          <section className="card p-4">
-            <h2 className="text-[13px] font-semibold text-muted mb-1">
-              مطلوب منك للموردين
-            </h2>
-            <BigMoney value={dueToSuppliers} />
-            <p className="text-[13px] text-muted mt-1.5">
-              خامات دخلت المصنع ولسه ما اتدفعش تمنها.
-            </p>
-            <Link
-              href="/suppliers"
-              className="btn text-[13px] mt-2 inline-block"
-            >
-              الموردين
-            </Link>
-          </section>
-        </div>
-      )}
-
-      {hasSalesData && (
-        <section className="card p-3">
-          <h2 className="text-[13px] font-semibold text-muted mb-1">
-            مبيعات {monthLabel(now.getFullYear(), now.getMonth() + 1)} لحد
-            النهاردة
-          </h2>
-          <Money value={monthSales} className="!text-[22px] font-semibold" />
-          <p className="text-[12px] text-muted mt-1">
-            بعد خصم المرتجعات. الفواتير الملغية مش داخلة.
-          </p>
-        </section>
-      )}
-
-      {/* الحوش: الشغل اللي ماشي دلوقتي */}
-      {hasFactoryData && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <section className="card p-4">
-            <h2 className="text-[13px] font-semibold text-muted mb-1">
-              أوامر تشغيل مفتوحة
-            </h2>
-            <p className="text-[28px] font-bold leading-tight">
-              {openOrders.length}
-            </p>
-            <p className="text-[13px] text-muted mt-1.5">
-              {openOrders.length === 0
-                ? "مفيش شغل مفتوح على الماكينات دلوقتي."
-                : "شغل لسه ماخلصش وماتقفلش أمره."}
-            </p>
-            <Link
-              href="/production"
-              className="btn text-[13px] mt-2 inline-block"
-            >
-              أوامر التشغيل
-            </Link>
-          </section>
-
-          <section className="card p-4">
-            <h2 className="text-[13px] font-semibold text-muted mb-1">
-              تام {monthLabel(now.getFullYear(), now.getMonth() + 1)}
-            </h2>
-            <p className="text-[28px] font-bold leading-tight num">
-              {monthFinishedKg.toLocaleString("ar-EG")}{" "}
-              <span className="text-[15px] font-normal text-muted">كيلو</span>
-            </p>
-            <p className="text-[13px] text-muted mt-1.5">
-              الطالع من المقص لحد النهاردة
-              {monthWasteKg > 0 && (
-                <> — والهالك {monthWasteKg.toLocaleString("ar-EG")} كيلو</>
-              )}
-              .
-            </p>
-            <Link href="/stock" className="btn text-[13px] mt-2 inline-block">
-              المخزن
-            </Link>
-          </section>
-        </div>
-      )}
-
-      {openOrders.length > 0 && (
-        <section className="card overflow-hidden">
-          <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
-            الشغل المفتوح دلوقتي
-          </h2>
-          <table className="tbl">
-            <tbody>
-              {openOrders.slice(0, 5).map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <Link
-                      href={`/production/${o.id}`}
-                      className="hover:underline"
-                    >
-                      أمر {o.number}
-                    </Link>
-                    <span className="block text-[12px] text-muted">
-                      {o.product_items?.name ?? "—"}
-                      {o.customers?.name && <> — {o.customers.name}</>}
-                    </span>
-                  </td>
-                  <td className="num w-28">
-                    {Number(o.target_kg ?? 0).toLocaleString("ar-EG")} ك
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {openOrders.length > 5 && (
-            <p className="px-3 py-2 text-[13px] text-muted border-t border-line">
-              و{openOrders.length - 5} أمر كمان.
-            </p>
+      {(attendanceDue ||
+        (balances.length > 0 && olderGaps.length > 0) ||
+        !openingDone ||
+        (openingDone && prevMonthOpen) ||
+        customerOpeningMissing ||
+        supplierOpeningMissing) && (
+        <div className="grid gap-3">
+          {attendanceDue && (
+            <Alert
+              tone="danger"
+              title={
+                recordedToday === 0
+                  ? "لسه ما سجلتش حضور النهاردة"
+                  : "حضور النهاردة لسه ما خلصش"
+              }
+              body={
+                <>
+                  {recordedToday === 0 ? (
+                    <>
+                      <span className="num">{balances.length}</span> عامل لسه
+                      محصلهمش تسجيل.
+                    </>
+                  ) : (
+                    <>
+                      اتسجّل <span className="num">{recordedToday}</span> من{" "}
+                      <span className="num">{balances.length}</span> — فاضل{" "}
+                      <span className="num">
+                        {balances.length - recordedToday}
+                      </span>
+                      .
+                    </>
+                  )}{" "}
+                  لو اليوم فات من غير تسجيل، مفيش طريقة تعرف مين كان موجود غير
+                  إنك تفتكر.
+                </>
+              }
+              actions={
+                <BtnLink href="/attendance" variant="primary">
+                  {recordedToday === 0
+                    ? "سجّل حضور النهاردة"
+                    : "كمّل حضور النهاردة"}
+                </BtnLink>
+              }
+            />
           )}
-        </section>
-      )}
 
-      {negativeStock.length > 0 && (
-        <section className="card p-4 grid gap-2">
-          <h2 className="text-[13px] font-semibold neg">
-            في {negativeStock.length} صنف رصيدهم بالسالب
-          </h2>
-          <p className="text-[13px]">
-            الرصيد السالب مش ممكن يكون حقيقي — يعني في حاجة اتصرفت أو اتباعت
-            من غير ما يتسجّل إنها دخلت. اعمل جرد يظبّط الأرقام قبل ما تبني
-            عليها تكلفة.
-          </p>
-          <ul className="text-[13px] text-muted grid gap-0.5">
-            {negativeStock.slice(0, 5).map((b) => (
-              <li key={`${b.item_id}-${b.is_third_party}`}>
-                {b.item_name}: {Number(b.balance_kg ?? 0)} كيلو
-              </li>
-            ))}
-          </ul>
-          <Link href="/stock/count" className="btn btn-primary w-fit text-[13px]">
-            افتح جرد
-          </Link>
-        </section>
-      )}
+          {!openingDone && (
+            <Alert
+              tone="danger"
+              title="الأرصدة الافتتاحية لسه ما اتدخلتش"
+              body="لو في مستحقات لعمال أو سلف عليهم قبل ما تستخدم النظام، لازم تدخلها الأول — من غيرها كل الأرصدة هتبدأ من صفر وهتبقى غلط."
+              actions={
+                <BtnLink href="/setup" variant="primary" className="text-[13px]">
+                  إدخال الأرصدة الافتتاحية
+                </BtnLink>
+              }
+            />
+          )}
 
-      {draftTake && (
-        <section className="card p-4 grid gap-2">
-          <h2 className="text-[13px] font-semibold text-muted">
-            في ورقة جرد مفتوحة
-          </h2>
-          <p className="text-[13px]">
-            جرد بتاريخ {formatDate(draftTake.taken_on)} لسه ماترحّلش. لحد ما
-            يترحّل، فروق العدّ مش داخلة المخزن والأرصدة لسه على الدفتر القديم.
-          </p>
-          <Link
-            href={`/stock/count/${draftTake.id}`}
-            className="btn btn-primary w-fit text-[13px]"
-          >
-            كمّل الجرد
-          </Link>
-        </section>
-      )}
+          {(customerOpeningMissing || supplierOpeningMissing) && (
+            <Alert
+              tone="danger"
+              title={
+                customerOpeningMissing && supplierOpeningMissing
+                  ? "أرصدة العملاء والموردين الافتتاحية لسه ما اتدخلتش"
+                  : customerOpeningMissing
+                    ? "أرصدة العملاء الافتتاحية لسه ما اتدخلتش"
+                    : "أرصدة الموردين الافتتاحية لسه ما اتدخلتش"
+              }
+              body="اللي كان عليهم أو علينا قبل النظام مش متسجّل، والأرصدة اللي بتشوفها بتحسب الفواتير اللي اتكتبت هنا وبس."
+              actions={
+                <>
+                  {customerOpeningMissing && (
+                    <BtnLink href="/setup/customers" variant="primary" className="text-[13px]">
+                      أرصدة العملاء
+                    </BtnLink>
+                  )}
+                  {supplierOpeningMissing && (
+                    <BtnLink href="/setup/suppliers" variant="primary" className="text-[13px]">
+                      أرصدة الموردين
+                    </BtnLink>
+                  )}
+                </>
+              }
+            />
+          )}
 
-      {topCustomers.length > 0 && (
-        <section className="card overflow-hidden">
-          <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
-            أكبر اللي مطلوب من العملاء
-          </h2>
-          <table className="tbl">
-            <tbody>
-              {topCustomers.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link href={`/customers/${c.id}`} className="hover:underline">
-                      {c.name}
-                    </Link>
-                  </td>
-                  <td className="money w-32">
-                    <Money value={toBigInt(c.balance ?? 0)} />
-                  </td>
-                </tr>
+          {balances.length > 0 && olderGaps.length > 0 && (
+            <Alert
+              tone="warn"
+              title={
+                <>
+                  <span className="num">{olderGaps.length}</span>{" "}
+                  {olderGaps.length === 1 ? "يوم شغل" : "أيام شغل"} فاتت من غير
+                  تسجيل حضور
+                </>
+              }
+              body={
+                <>
+                  {olderGaps
+                    .slice(-5)
+                    .map((d) => formatDate(d))
+                    .join(" · ")}
+                  {olderGaps.length > 5 ? " …" : ""}
+                </>
+              }
+              actions={olderGaps.slice(-3).map((d) => (
+                <BtnLink key={d} href={`/attendance?date=${d}`} className="text-[13px]">
+                  <span className="num">{formatDate(d)}</span>
+                </BtnLink>
               ))}
-            </tbody>
-          </table>
-        </section>
+            />
+          )}
+
+          {openingDone && prevMonthOpen && (
+            <Alert
+              tone="warn"
+              title={`${monthLabel(prevYear, prevMonth)} خلص ولسه ما اتقفلش`}
+              body="من غير إقفال، مرتبات الشهر ده ما اتقيدتش في حسابات العمال ومفيش قسايم اتطلعت."
+              actions={
+                <BtnLink href={`/payroll?year=${prevYear}&month=${prevMonth}`} variant="primary" className="text-[13px]">
+                  افتح مرتبات {monthLabel(prevYear, prevMonth)}
+                </BtnLink>
+              }
+            />
+          )}
+
+          {draftTake && (
+            <Alert
+              tone="warn"
+              title="في ورقة جرد مفتوحة"
+              body={`جرد بتاريخ ${formatDate(draftTake.taken_on)} لسه ماترحّلش. لحد ما يترحّل، فروق العدّ مش داخلة المخزن والأرصدة لسه على الدفتر القديم.`}
+              actions={
+                <BtnLink href={`/stock/count/${draftTake.id}`} variant="primary" className="text-[13px]">
+                  كمّل الجرد
+                </BtnLink>
+              }
+            />
+          )}
+
+          {negativeStock.length > 0 && (
+            <Alert
+              tone="danger"
+              title={`في ${negativeStock.length} صنف رصيدهم بالسالب`}
+              body={
+                <>
+                  الرصيد السالب مش ممكن يكون حقيقي — يعني في حاجة اتصرفت أو
+                  اتباعت من غير ما يتسجّل إنها دخلت.{" "}
+                  {negativeStock
+                    .slice(0, 4)
+                    .map((b) => `${b.item_name} (${Number(b.balance_kg ?? 0)})`)
+                    .join("، ")}
+                  {negativeStock.length > 4 &&
+                    ` و${negativeStock.length - 4} غيرهم`}
+                  .
+                </>
+              }
+              actions={
+                <BtnLink href="/stock/count" variant="primary" className="text-[13px]">
+                  افتح جرد
+                </BtnLink>
+              }
+            />
+          )}
+        </div>
       )}
 
-      {/* الرقم اللي لازم يتشاف كل يوم */}
-      <section className="card p-4">
-        <h2 className="text-[13px] font-semibold text-muted mb-1">
-          إجمالي المستحق للعمال
-        </h2>
-        <BigMoney value={held} tone />
-        <p className="text-[13px] text-muted mt-1.5">
-          دي مستحقات فعلية للعمال — لو طلبوها مرة واحدة لازم تكون موجودة.
-        </p>
-      </section>
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <section className="card p-3">
-          <h2 className="text-[13px] font-semibold text-muted mb-1">
-            إجمالي السلف المستحقة
-          </h2>
-          <Money value={owed} className="!text-[22px] font-semibold neg" />
-        </section>
-
-        <section className="card p-3">
-          <h2 className="text-[13px] font-semibold text-muted mb-1">
-            الحاضرين النهاردة
-          </h2>
-          <div className="num !text-[22px] font-semibold">
-            {presentToday} / {balances.length}
+      {/* ============ العمال والمرتبات ============ */}
+      <Group title="العمال والمرتبات">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {/* الرقم اللي لازم يتشاف كل يوم — بياخد عرض مضاعف عشان يفضل الأكبر */}
+          <div className="sm:col-span-2">
+            <Stat
+              label="إجمالي المستحق للعمال"
+              value={<BigMoney value={held} tone />}
+              hint="دي مستحقات فعلية للعمال — لو طلبوها مرة واحدة لازم تكون موجودة."
+            />
           </div>
-        </section>
-
-        <section className="card p-3">
-          <h2 className="text-[13px] font-semibold text-muted mb-1">
-            مرتب الشهر التقديري
-          </h2>
-          <Money
-            value={estimatedPayroll}
-            className="!text-[22px] font-semibold"
+          <Stat
+            label="إجمالي السلف المستحقة"
+            value={<Money value={owed} />}
+            tone="negative"
+            hint="سلف على العمال لسه ما اتسددتش."
           />
-        </section>
-      </div>
+          <Stat
+            label="الحاضرين النهاردة"
+            value={
+              <span className="num">
+                {presentToday} / {balances.length}
+              </span>
+            }
+            hint="من العمال النشطين."
+          />
+        </div>
 
-      {topDebtors.length > 0 && (
-        <section className="card overflow-hidden">
-          <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
-            أكبر السلف القايمة
-          </h2>
-          <table className="tbl">
-            <tbody>
-              {topDebtors.map((b) => (
-                <tr key={b.id}>
-                  <td>
-                    <Link
-                      href={`/employees/${b.id}`}
-                      className="hover:underline"
-                    >
-                      {b.name}
-                    </Link>
-                  </td>
-                  <td className="money w-32">
-                    <Money value={toBigInt(b.balance ?? 0)} signed tone />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
-
-      {balances.length === 0 && (
-        <div className="card p-4 text-center">
-          <p className="text-[14px] text-muted mb-3">
-            مفيش موظفين لسه. ابدأ بإضافة العمال.
-          </p>
-          {isEditor && (
-            <Link href="/employees/new" className="btn btn-primary">
-              إضافة موظف
-            </Link>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Stat
+            label="مرتب الشهر التقديري"
+            value={<Money value={estimatedPayroll} />}
+            hint="إجمالي مرتبات العمال النشطين قبل الخصومات والإضافي."
+          />
+          {topDebtors.length > 0 && (
+            <Section title="أكبر السلف القايمة" flush>
+              <table className="tbl">
+                <tbody>
+                  {topDebtors.map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <Link
+                          href={`/employees/${b.id}`}
+                          className="hover:underline"
+                        >
+                          {b.name}
+                        </Link>
+                      </td>
+                      <td className="money w-32">
+                        <Money value={toBigInt(b.balance ?? 0)} signed tone />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Section>
           )}
         </div>
+
+        {balances.length === 0 && (
+          <Section>
+            <div className="text-center">
+              <p className="text-[14px] text-muted mb-3">
+                مفيش موظفين لسه. ابدأ بإضافة العمال.
+              </p>
+              {isEditor && (
+                <BtnLink href="/employees/new" variant="primary">
+                  إضافة موظف
+                </BtnLink>
+              )}
+            </div>
+          </Section>
+        )}
+      </Group>
+
+      {/* ============ المبيعات والمشتريات ============ */}
+      {hasSalesData && (
+        <Group title="المبيعات والمشتريات">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <Stat
+              label="مطلوب من العملاء"
+              value={<BigMoney value={dueFromCustomers} />}
+              hint="فلوس بضاعة خرجت من المصنع ولسه ما اتحصلتش."
+              action={
+                <BtnLink href="/customers" className="text-[13px]">
+                  العملاء
+                </BtnLink>
+              }
+            />
+            <Stat
+              label="مطلوب منك للموردين"
+              value={<BigMoney value={dueToSuppliers} />}
+              hint="خامات دخلت المصنع ولسه ما اتدفعش تمنها."
+              action={
+                <BtnLink href="/suppliers" className="text-[13px]">
+                  الموردين
+                </BtnLink>
+              }
+            />
+            <Stat
+              label={`مبيعات ${monthLabel(now.getFullYear(), now.getMonth() + 1)}`}
+              value={<Money value={monthSales} />}
+              hint="لحد النهاردة، بعد خصم المرتجعات. الملغية مش داخلة."
+            />
+          </div>
+
+          {topCustomers.length > 0 && (
+            <Section title="أكبر اللي مطلوب من العملاء" flush>
+              <table className="tbl">
+                <tbody>
+                  {topCustomers.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <Link
+                          href={`/customers/${c.id}`}
+                          className="hover:underline"
+                        >
+                          {c.name}
+                        </Link>
+                      </td>
+                      <td className="money w-32">
+                        <Money value={toBigInt(c.balance ?? 0)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Section>
+          )}
+        </Group>
+      )}
+
+      {/* ============ الحوش ============ */}
+      {hasFactoryData && (
+        <Group title="التشغيل والمخزن">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <Stat
+              label="أوامر تشغيل مفتوحة"
+              value={<span className="num">{openOrders.length}</span>}
+              hint={
+                openOrders.length === 0
+                  ? "مفيش شغل مفتوح على الماكينات دلوقتي."
+                  : "شغل لسه ماخلصش وماتقفلش أمره."
+              }
+              action={
+                <BtnLink href="/production" className="text-[13px]">
+                  أوامر التشغيل
+                </BtnLink>
+              }
+            />
+            <Stat
+              label={`تام ${monthLabel(now.getFullYear(), now.getMonth() + 1)}`}
+              value={
+                <span className="num">
+                  {monthFinishedKg.toLocaleString("ar-EG")}{" "}
+                  <span className="text-[15px] font-normal text-muted">
+                    كيلو
+                  </span>
+                </span>
+              }
+              hint={
+                monthWasteKg > 0
+                  ? `الطالع من المقص — والهالك ${monthWasteKg.toLocaleString("ar-EG")} كيلو.`
+                  : "الطالع من المقص لحد النهاردة."
+              }
+              action={
+                <BtnLink href="/reports/production" className="text-[13px]">
+                  تقرير الإنتاج
+                </BtnLink>
+              }
+            />
+            <Stat
+              label="المخزن"
+              value={
+                <span className="num">
+                  {(stockRes.data ?? []).filter(
+                    (b) => Number(b.balance_kg ?? 0) > 0,
+                  ).length}{" "}
+                  <span className="text-[15px] font-normal text-muted">
+                    صنف
+                  </span>
+                </span>
+              }
+              hint="أصناف ليها رصيد دلوقتي."
+              action={
+                <BtnLink href="/stock" className="text-[13px]">
+                  المخزن
+                </BtnLink>
+              }
+            />
+          </div>
+
+          {openOrders.length > 0 && (
+            <Section
+              title="الشغل المفتوح دلوقتي"
+              flush
+              actions={
+                openOrders.length > 5 ? (
+                  <span className="text-[12px] text-muted self-center">
+                    و{openOrders.length - 5} غيرهم
+                  </span>
+                ) : undefined
+              }
+            >
+              <table className="tbl">
+                <tbody>
+                  {openOrders.slice(0, 5).map((o) => (
+                    <tr key={o.id}>
+                      <td>
+                        <Link
+                          href={`/production/${o.id}`}
+                          className="hover:underline"
+                        >
+                          أمر {o.number}
+                        </Link>
+                        <span className="block text-[12px] text-muted">
+                          {o.product_items?.name ?? "—"}
+                          {o.customers?.name && <> — {o.customers.name}</>}
+                        </span>
+                      </td>
+                      <td className="num w-28">
+                        {Number(o.target_kg ?? 0).toLocaleString("ar-EG")} ك
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Section>
+          )}
+        </Group>
       )}
     </div>
   );

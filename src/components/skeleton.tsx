@@ -42,25 +42,70 @@ export function SkeletonTable({ rows = 6 }: { rows?: number }) {
   );
 }
 
-/** الشكل الافتراضي لأي شاشة */
+/** كارت فيه حقول — لشاشات الفورم */
+export function SkeletonFields({
+  n = 4,
+  cols = 2,
+}: {
+  n?: number;
+  cols?: 1 | 2;
+}) {
+  return (
+    <div className="card overflow-hidden">
+      <div className="px-4 py-3 border-b border-line">
+        <SkeletonLine className="w-40" />
+      </div>
+      <div className={`p-4 grid gap-4 ${cols === 2 ? "sm:grid-cols-2" : ""}`}>
+        {Array.from({ length: n }, (_, i) => (
+          <div key={i} className="grid gap-2">
+            <SkeletonLine className="w-24 h-3" />
+            <SkeletonLine className="h-9 w-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * الشكل الافتراضي لأي شاشة.
+ *
+ * الشكل لازم يشبه الشاشة اللي جاية: شاشة فورم لو ورّيناها هيكل جدول،
+ * المحتوى الحقيقي لما يوصل بيقلب الصفحة قدام عين الواحد وبيبان كأن
+ * في حاجة اتلخبطت. عشان كده `shape`.
+ */
 export function PageSkeleton({
   title,
   cards = 0,
   rows = 6,
+  shape = "table",
+  sections = 2,
 }: {
   title: string;
   cards?: number;
   rows?: number;
+  /** شكل الشاشة اللي جاية: جدول، ولا فورم، ولا كروت أرقام */
+  shape?: "table" | "form" | "stats";
+  /** عدد كروت الفورم */
+  sections?: number;
 }) {
   return (
-    <div className="grid gap-3" aria-busy="true" aria-live="polite">
+    <div className="grid gap-4" aria-busy="true" aria-live="polite">
       <div className="flex items-center gap-2">
         <h1 className="text-lg font-bold text-muted">{title}</h1>
         <span className="spinner" aria-hidden />
         <span className="sr-only">بيحمّل…</span>
       </div>
+
       {cards > 0 && <SkeletonCards n={cards} />}
-      <SkeletonTable rows={rows} />
+
+      {shape === "form" ? (
+        Array.from({ length: sections }, (_, i) => (
+          <SkeletonFields key={i} n={i === 0 ? 2 : 4} />
+        ))
+      ) : shape === "stats" ? null : (
+        <SkeletonTable rows={rows} />
+      )}
     </div>
   );
 }

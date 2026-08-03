@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -74,9 +74,9 @@ export default async function SupplierStatementPage(props: {
     <div className="grid gap-4">
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href={`/suppliers/${id}`} className="btn text-[14px]">
+          <BtnLink href={`/suppliers/${id}`} className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">كشف حساب</h1>
         </div>
         <div className="flex gap-2">
@@ -121,9 +121,9 @@ export default async function SupplierStatementPage(props: {
         <button className="btn text-[14px]" type="submit">
           عرض
         </button>
-        <Link href={`/suppliers/${id}/statement`} className="btn text-[14px]">
+        <BtnLink href={`/suppliers/${id}/statement`} className="text-[14px]">
           من البداية
-        </Link>
+        </BtnLink>
       </form>
 
       {/* ده اللي بيتطبع */}

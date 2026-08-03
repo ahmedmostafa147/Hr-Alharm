@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -79,18 +79,15 @@ export default async function StockSetupPage(props: {
       />
 
       <div className="flex items-center gap-2 flex-wrap">
-        <Link href="/settings" className="btn text-[14px]">
+        <BtnLink href="/settings" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">
           {isThirdParty ? "رصيد افتتاحي — بضاعة الغير" : "الرصيد الافتتاحي للمخزن"}
         </h1>
-        <Link
-          href={isThirdParty ? "/setup/stock" : "/setup/stock?show=third_party"}
-          className="btn text-[14px] ms-auto"
-        >
+        <BtnLink href={isThirdParty ? "/setup/stock" : "/setup/stock?show=third_party"} className="text-[14px] ms-auto">
           {isThirdParty ? "بضاعتنا" : "بضاعة الغير"}
-        </Link>
+        </BtnLink>
       </div>
 
       {isThirdParty && (
@@ -112,12 +109,12 @@ export default async function StockSetupPage(props: {
             الخطوة دي بتتعمل مرة واحدة بس. أي تعديل بعد كده بيبقى من الجرد.
           </p>
           <div className="flex gap-2 justify-center flex-wrap">
-            <Link href="/stock" className="btn text-[14px]">
+            <BtnLink href="/stock" className="text-[14px]">
               المخزن
-            </Link>
-            <Link href="/stock/count" className="btn text-[14px]">
+            </BtnLink>
+            <BtnLink href="/stock/count" className="text-[14px]">
               الجرد
-            </Link>
+            </BtnLink>
           </div>
         </div>
       ) : (

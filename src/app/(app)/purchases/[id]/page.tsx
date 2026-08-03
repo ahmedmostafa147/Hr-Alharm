@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
@@ -63,9 +63,9 @@ export default async function PurchasePage(props: {
       )}
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href="/purchases" className="btn text-[14px]">
+          <BtnLink href="/purchases" className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">
             {title} رقم <span className="num">{purchase.number}</span>
           </h1>

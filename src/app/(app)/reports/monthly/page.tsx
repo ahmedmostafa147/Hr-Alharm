@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { Money } from "@/components/money";
@@ -69,9 +69,9 @@ export default async function MonthlyReportPage(props: {
     <div className="grid gap-4">
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
-          <Link href="/reports" className="btn text-[14px]">
+          <BtnLink href="/reports" className="text-[14px]">
             رجوع
-          </Link>
+          </BtnLink>
           <h1 className="text-lg font-bold">
             الملخص الشهري — {monthLabel(year, month)}
           </h1>
@@ -93,12 +93,9 @@ export default async function MonthlyReportPage(props: {
       {!run || run.status !== "finalized" ? (
         <div className="card p-4 text-[14px]">
           <p className="mb-2">الشهر ده لسه مش مقفول.</p>
-          <Link
-            href={`/payroll?year=${year}&month=${month}`}
-            className="btn btn-primary text-[14px]"
-          >
+          <BtnLink variant="primary" href={`/payroll?year=${year}&month=${month}`} className="text-[14px]">
             روح لشاشة المرتبات
-          </Link>
+          </BtnLink>
         </div>
       ) : (
         <article className="card p-5">

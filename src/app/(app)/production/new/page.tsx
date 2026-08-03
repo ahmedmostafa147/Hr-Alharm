@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { requireUser } from "@/lib/supabase/server";
 import { orThrow } from "@/lib/db";
 import { loadSettings } from "@/lib/settings";
@@ -70,9 +70,9 @@ export default async function NewWorkOrderPage() {
       />
 
       <div className="flex items-center gap-2">
-        <Link href="/production" className="btn text-[14px]">
+        <BtnLink href="/production" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">أمر تشغيل جديد</h1>
       </div>
 

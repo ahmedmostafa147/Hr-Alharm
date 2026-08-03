@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { notFound } from "next/navigation";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -75,9 +76,9 @@ export default async function EmployeePage(props: {
       <div className="flex items-start justify-between gap-2 flex-wrap">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <Link href="/employees" className="btn text-[14px]">
+            <BtnLink href="/employees" className="text-[14px]">
               رجوع
-            </Link>
+            </BtnLink>
             <h1 className="text-lg font-bold">{employee.name}</h1>
             {!employee.is_active && (
               <span className="text-[12px] bg-surface border border-line rounded px-2 py-0.5 text-muted">
@@ -93,19 +94,13 @@ export default async function EmployeePage(props: {
         </div>
 
         <div className="flex gap-2 flex-wrap">
-          <Link
-            href={`/employees/${id}/statement`}
-            className="btn btn-primary text-[14px]"
-          >
+          <BtnLink variant="primary" href={`/employees/${id}/statement`} className="text-[14px]">
             كشف حساب
-          </Link>
+          </BtnLink>
           {employee.is_active && (
-            <Link
-              href={`/employees/${id}/settlement`}
-              className="btn text-[14px]"
-            >
+            <BtnLink href={`/employees/${id}/settlement`} className="text-[14px]">
               إنهاء خدمة
-            </Link>
+            </BtnLink>
           )}
         </div>
       </div>

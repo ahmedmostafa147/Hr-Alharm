@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { ViewerNote } from "@/components/viewer-note";
 import { requireUser } from "@/lib/supabase/server";
@@ -34,9 +34,9 @@ export default async function ComponentTypesPage() {
         ]}
       />
       <div className="flex items-center gap-2">
-        <Link href="/settings" className="btn text-[14px]">
+        <BtnLink href="/settings" className="text-[14px]">
           رجوع
-        </Link>
+        </BtnLink>
         <h1 className="text-lg font-bold">مكوّنات المرتب</h1>
       </div>
 

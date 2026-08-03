@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BtnLink } from "@/components/btn-link";
 import { ScreenIntro } from "@/components/screen-intro";
 import { requireUser } from "@/lib/supabase/server";
 import { Money } from "@/components/money";
@@ -41,12 +41,12 @@ export default async function ReportsPage() {
       <section className="card p-4">
         <h2 className="text-[14px] font-semibold mb-2">العمال والمرتبات</h2>
         <div className="flex gap-2 flex-wrap">
-          <Link href="/reports/payslips" className="btn text-[14px]">
+          <BtnLink href="/reports/payslips" className="text-[14px]">
             قسايم الشهر (طباعة الكل)
-          </Link>
-          <Link href="/reports/absence" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/reports/absence" className="text-[14px]">
             تقرير الغياب
-          </Link>
+          </BtnLink>
         </div>
       </section>
 
@@ -57,15 +57,15 @@ export default async function ReportsPage() {
           بتتكتب بالإيد في أي مكان.
         </p>
         <div className="flex gap-2 flex-wrap">
-          <Link href="/reports/production" className="btn text-[14px]">
+          <BtnLink href="/reports/production" className="text-[14px]">
             تقرير الإنتاج والهالك
-          </Link>
-          <Link href="/reports/stock-card" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/reports/stock-card" className="text-[14px]">
             كشف حركة صنف
-          </Link>
-          <Link href="/reports/work-orders" className="btn text-[14px]">
+          </BtnLink>
+          <BtnLink href="/reports/work-orders" className="text-[14px]">
             تكلفة أوامر التشغيل
-          </Link>
+          </BtnLink>
         </div>
       </section>
 
@@ -95,12 +95,9 @@ export default async function ReportsPage() {
                       <Money value={toBigInt(e.balance ?? 0)} signed tone />
                     </td>
                     <td className="w-32">
-                      <Link
-                        href={`/employees/${e.id}/statement`}
-                        className="btn !px-2 !py-0.5 text-[13px]"
-                      >
+                      <BtnLink href={`/employees/${e.id}/statement`} className="!px-2 !py-0.5 text-[13px]">
                         كشف حساب
-                      </Link>
+                      </BtnLink>
                     </td>
                   </tr>
                 ))}
@@ -129,18 +126,12 @@ export default async function ReportsPage() {
                   </td>
                   <td className="w-56">
                     <div className="flex gap-2">
-                      <Link
-                        href={`/payroll?year=${r.year}&month=${r.month}`}
-                        className="btn !px-2 !py-0.5 text-[13px]"
-                      >
+                      <BtnLink href={`/payroll?year=${r.year}&month=${r.month}`} className="!px-2 !py-0.5 text-[13px]">
                         القسايم
-                      </Link>
-                      <Link
-                        href={`/reports/monthly?year=${r.year}&month=${r.month}`}
-                        className="btn !px-2 !py-0.5 text-[13px]"
-                      >
+                      </BtnLink>
+                      <BtnLink href={`/reports/monthly?year=${r.year}&month=${r.month}`} className="!px-2 !py-0.5 text-[13px]">
                         الملخص الشهري
-                      </Link>
+                      </BtnLink>
                     </div>
                   </td>
                 </tr>
