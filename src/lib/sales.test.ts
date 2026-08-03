@@ -59,7 +59,7 @@ describe("إجمالي السطر", () => {
   it("مجموع السطرين في المثال = ٩٥٠٠", () => {
     const a = lineTotal(parseKg("100"), EGP("65"));
     const b = lineTotal(parseKg("50"), EGP("60"));
-    expect(formatEGP(a + b)).toBe("9,500.00");
+    expect(formatEGP(a + b)).toBe("9,500");
   });
 });
 

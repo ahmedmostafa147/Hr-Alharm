@@ -54,7 +54,17 @@ export function parseEGPSafe(input: string): bigint | null {
 }
 
 /**
- * بيعرض المبلغ بفواصل الآلاف وقرشين دايمًا.
+ * بيعرض المبلغ بفواصل الآلاف.
+ *
+ * التعامل في مصر دلوقتي بالجنيه، مفيش قروش. فالمبلغ الصحيح بيتعرض
+ * من غير كسور — «6,500» مش «6,500.00» — والصفرين دول كانوا ضوضاء
+ * على كل رقم في كل شاشة.
+ *
+ * بس القروش بتفضل متخزنة وبتتعرض **لو موجودة فعلاً**: ١٠٠.٥ كيلو ×
+ * ٦٥ جنيه = ٦٥٣٢.٥٠ بالظبط. لو خبّيناها، مجموع السطور المعروضة
+ * مايساويش الإجمالي المعروض، والعميل يبص على الورقة يلاقي حسابها
+ * مش مظبوط. فالكسر بيبان لما يكون له وجود بس.
+ *
  * الأرقام إنجليزية — ده المتعارف عليه في التعاملات التجارية في مصر.
  */
 export function formatEGP(piastres: bigint): string {
@@ -63,8 +73,10 @@ export function formatEGP(piastres: bigint): string {
   const whole = (abs / PIASTRES_PER_POUND)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const frac = (abs % PIASTRES_PER_POUND).toString().padStart(2, "0");
-  return `${negative ? "-" : ""}${whole}.${frac}`;
+  const piastresPart = abs % PIASTRES_PER_POUND;
+  const sign = negative ? "-" : "";
+  if (piastresPart === 0n) return `${sign}${whole}`;
+  return `${sign}${whole}.${piastresPart.toString().padStart(2, "0")}`;
 }
 
 /** بإشارة صريحة — للحركات في كشف الحساب */

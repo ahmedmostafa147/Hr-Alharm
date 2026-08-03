@@ -53,9 +53,9 @@ describe("parseEGP", () => {
 describe("formatEGP", () => {
   it("بيعرض قرشين دايمًا وفواصل آلاف", () => {
     expect(formatEGP(15050n)).toBe("150.50");
-    expect(formatEGP(15000n)).toBe("150.00");
+    expect(formatEGP(15000n)).toBe("150");
     expect(formatEGP(120075n)).toBe("1,200.75");
-    expect(formatEGP(0n)).toBe("0.00");
+    expect(formatEGP(0n)).toBe("0");
     expect(formatEGP(1n)).toBe("0.01");
   });
 
@@ -66,12 +66,23 @@ describe("formatEGP", () => {
   it("بإشارة صريحة للموجب في كشف الحساب", () => {
     expect(formatEGPSigned(15050n)).toBe("+150.50");
     expect(formatEGPSigned(-15050n)).toBe("-150.50");
-    expect(formatEGPSigned(0n)).toBe("0.00");
+    expect(formatEGPSigned(0n)).toBe("0");
   });
 
-  it("رحلة ذهاب وعودة", () => {
-    for (const v of ["0.00", "1.00", "999.99", "1,234,567.89"]) {
-      expect(formatEGP(parseEGP(v))).toBe(v);
+  it("الكسر بيبان لما يكون موجود بس", () => {
+    expect(formatEGP(parseEGP("999.99"))).toBe("999.99");
+    expect(formatEGP(parseEGP("1,234,567.89"))).toBe("1,234,567.89");
+    expect(formatEGP(parseEGP("1.50"))).toBe("1.50");
+    // المبلغ الصحيح من غير كسور — التعامل بالجنيه مش بالقرش
+    expect(formatEGP(parseEGP("1.00"))).toBe("1");
+    expect(formatEGP(parseEGP("1,234,567.00"))).toBe("1,234,567");
+  });
+
+  it("العودة للقيمة بتفضل مضبوطة مهما اتعرضت إزاي", () => {
+    // ده الشرط اللي بيحمي الفلوس: العرض ممكن يتغيّر، القيمة لأ
+    for (const v of ["0.00", "1.00", "999.99", "1,234,567.89", "0.01"]) {
+      const cents = parseEGP(v);
+      expect(parseEGP(formatEGP(cents))).toBe(cents);
     }
   });
 });

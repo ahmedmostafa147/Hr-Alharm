@@ -196,6 +196,7 @@ export default async function InvoicePage(props: {
         )}
 
         <SignatureBlock
+          signer="العميل"
           note={
             isReturn
               ? "استلمت المرتجع ده ووافقت على الأرقام اللي فيه."
