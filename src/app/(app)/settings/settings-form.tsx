@@ -209,6 +209,27 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         />
       </fieldset>
 
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="text-[13px] font-semibold mb-2">حدود التشغيل</legend>
+        <p className="text-[12px] text-muted -mt-1 sm:col-span-2">
+          الرقمين دول بيطلّعوا تحذير بس — مابيمنعوش التسجيل. الهالك بيختلف
+          حسب المكن والخامة، والتفاوت حسب اتفاقك مع العميل.
+        </p>
+
+        <Num
+          name="max_waste_percent"
+          label="الهالك المسموح (%)"
+          value={settings.max_waste_percent}
+          hint="لو الهالك في تشغيلة عدّى النسبة دي، بيظهر تحذير قبل التسجيل"
+        />
+        <Num
+          name="delivery_tolerance_percent"
+          label="تفاوت التسليم (%)"
+          value={settings.delivery_tolerance_percent}
+          hint="الافتراضي لأوامر التشغيل الجديدة. الناتج اللي بره الحدود بيتحذّر منه"
+        />
+      </fieldset>
+
       {state.error && (
         <p role="alert" className="text-[13px] neg">
           {state.error}

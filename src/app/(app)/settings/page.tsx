@@ -15,7 +15,7 @@ export default async function SettingsPage() {
     <div className="grid gap-4 max-w-2xl">
       <ScreenIntro
         title="الإعدادات"
-        what="القواعد اللي النظام بيحسب بيها المرتبات: المرتب مقسوم على كام يوم، خصم الغياب، سقف السلفة، وأيام الراحة الأسبوعية."
+        what="القواعد اللي النظام بيحسب وبيحذّر بيها: المرتب مقسوم على كام يوم، خصم الغياب، سقف السلفة، أيام الراحة، والهالك والتفاوت المسموحين في التشغيل."
         warning="أي تعديل هنا بيأثر على الحسابات الجاية بس. الشهور اللي اتقفلت أرقامها متسجّلة زي ما هي ومش هتتغيّر."
       />
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -42,6 +42,9 @@ export default async function SettingsPage() {
           </Link>
           <Link href="/setup/suppliers" className="btn text-[14px]">
             الموردين
+          </Link>
+          <Link href="/setup/stock" className="btn text-[14px]">
+            المخزن
           </Link>
         </div>
       </section>

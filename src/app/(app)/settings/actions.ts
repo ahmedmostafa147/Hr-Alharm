@@ -17,6 +17,15 @@ const NUMERIC_SETTINGS = new Set([
   "absence_unexcused_days",
   "advance_cap_percent",
   "overtime_fixed_rate",
+  "max_waste_percent",
+  "delivery_tolerance_percent",
+]);
+
+// نسب مالهاش معنى فوق ١٠٠: هالك أكتر من المصروف كله، أو تفاوت تسليم
+// بيخلي أي رقم مقبول
+const PERCENT_SETTINGS = new Set([
+  "max_waste_percent",
+  "delivery_tolerance_percent",
 ]);
 
 export async function updateSettings(
@@ -44,6 +53,9 @@ export async function updateSettings(
       }
       if (key === "standard_shift_hours" && n === 0) {
         return { error: "ساعات الوردية ماينفعش تكون صفر" };
+      }
+      if (PERCENT_SETTINGS.has(key) && n > 100) {
+        return { error: "النسبة ماينفعش تعدّي ١٠٠٪" };
       }
     }
 

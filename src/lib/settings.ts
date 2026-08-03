@@ -22,6 +22,10 @@ export const SETTING_DEFAULTS: Settings = {
   overtime_mode: "auto",
   overtime_fixed_rate: "0",
   opening_balances_done: "false",
+  // حدود التشغيل. الاتنين دول تحذيري مش مانع — بيختلفوا حسب المكن
+  // والخامة والاتفاق مع العميل، فلازم محمد يقدر يغيّرهم من البرنامج.
+  max_waste_percent: "7",
+  delivery_tolerance_percent: "10",
 };
 
 export const SETTING_LABELS: Record<string, string> = {
@@ -39,6 +43,8 @@ export const SETTING_LABELS: Record<string, string> = {
   weekly_rest_days: "أيام الراحة الأسبوعية",
   overtime_mode: "طريقة حساب الإضافي",
   overtime_fixed_rate: "سعر ساعة الإضافي الثابت",
+  max_waste_percent: "الهالك المسموح (% من المصروف)",
+  delivery_tolerance_percent: "تفاوت التسليم المتفق عليه (%)",
 };
 
 export async function loadSettings(
