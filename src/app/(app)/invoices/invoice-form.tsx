@@ -309,6 +309,51 @@ export function InvoiceForm({
         </p>
       )}
 
+      {/*
+        تحذير المخزن: بيعرض الأرقام ويسيبه يوافق ويكمّل.
+        الرصيد الدفتري ممكن يكون متأخر عن الفعلي (إنتاج لسه ما اتسجلش)،
+        والمصنع ما ينفعش يقف عن البيع عشان ورقة متأخرة.
+      */}
+      {state.stockWarning && state.stockWarning.length > 0 && (
+        <div
+          role="alert"
+          className="card p-4 border-gold grid gap-2 bg-surface"
+        >
+          <p className="text-[15px] font-bold">
+            المخزن مافيهوش الكمية دي على الورق
+          </p>
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>الصنف</th>
+                <th className="w-28">في المخزن</th>
+                <th className="w-28">المطلوب</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.stockWarning.map((w) => (
+                <tr key={w.itemName}>
+                  <td>{w.itemName}</td>
+                  <td className="num">{w.available}</td>
+                  <td className="num font-semibold">{w.needed}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[13px] text-muted">
+            ده تحذير مش منع. غالبًا في إنتاج اتعمل ولسه ما اتسجلش، أو جرد لسه
+            ما اتعملش. لو انت متأكد إن البضاعة موجودة فعلاً، كمّل — والفرق
+            هيبان في الجرد.
+          </p>
+          <input type="hidden" name="confirm_stock" value="yes" />
+          <div>
+            <SubmitButton className="btn btn-danger" pendingText="جاري الحفظ…">
+              أنا متأكد، احفظ الفاتورة
+            </SubmitButton>
+          </div>
+        </div>
+      )}
+
       <div>
         <SubmitButton pendingText="جاري الحفظ…">
           {kind === "return" ? "احفظ المرتجع" : "احفظ الفاتورة"}

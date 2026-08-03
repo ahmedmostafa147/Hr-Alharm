@@ -17,8 +17,10 @@ export const dynamic = "force-dynamic";
 
 export default async function InvoicePage(props: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ stock?: string }>;
 }) {
   const { id } = await props.params;
+  const { stock } = await props.searchParams;
   const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
 
@@ -72,6 +74,13 @@ export default async function InvoicePage(props: {
           <PrintButton label="طباعة / حفظ PDF" />
         </div>
       </div>
+
+      {stock === "failed" && !invoice.is_voided && (
+        <p className="no-print card p-3 text-[13px] border-gold">
+          الفاتورة اتسجلت واتقيدت في حساب العميل تمام، بس البضاعة ما اتخصمتش
+          من المخزن. ظبّط الرصيد من الجرد عشان الورق يفضل مطابق للفعلي.
+        </p>
+      )}
 
       {invoice.is_voided && (
         <p className="no-print card p-3 text-[13px] neg">

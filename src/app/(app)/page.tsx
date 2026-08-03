@@ -4,13 +4,20 @@ import { orThrow } from "@/lib/db";
 import { monthLabel } from "@/lib/dates";
 import { BigMoney, Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
-import { loadSettings, settingBig } from "@/lib/settings";
+import { loadSettings, settingBig, restDays } from "@/lib/settings";
+import { findAttendanceGaps } from "@/lib/attendance-gaps";
+import { formatDate } from "@/lib/dates";
 import { referenceSalary, type SalaryComponent } from "@/lib/ledger";
 
 export const dynamic = "force-dynamic";
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+function monthStartISO(): string {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-01`;
 }
 
 export default async function Dashboard() {
@@ -21,10 +28,13 @@ export default async function Dashboard() {
   const [balancesRes, attendanceRes, componentsRes, openingRes] =
     await Promise.all([
       supabase.from("employee_balances").select("id, name, balance, is_active"),
+      // الشهر كله مش النهاردة بس: منه بنطلع الحاضرين النهاردة
+      // والأيام اللي فاتت من غير تسجيل
       supabase
         .from("attendance")
-        .select("employee_id, status")
-        .eq("date", today()),
+        .select("employee_id, status, date")
+        .gte("date", monthStartISO())
+        .lte("date", today()),
       supabase
         .from("employee_salary_components")
         .select(
@@ -140,9 +150,31 @@ export default async function Dashboard() {
     else owed += -v;
   }
 
-  const presentToday = (attendanceRes.data ?? []).filter(
-    (a) => a.status === "present",
+  const attendanceRows = attendanceRes.data ?? [];
+  const presentToday = attendanceRows.filter(
+    (a) => a.date === today() && a.status === "present",
   ).length;
+
+  // تسجيل الحضور هو الحاجة الوحيدة اللي لازم تتعمل كل يوم، ولو يوم
+  // فات مافيش طريقة تعرف مين كان موجود فيه غير الذاكرة. وإقفال
+  // الشهر مالوش رجوع، فاليوم الناقص بيتحوّل مرتب ناقص.
+  const gaps = findAttendanceGaps({
+    year: now.getFullYear(),
+    month: now.getMonth() + 1,
+    restDays: restDays(settings),
+    recordedDates: new Set(attendanceRows.map((a) => a.date)),
+  });
+  const olderGaps = gaps.filter((d) => d !== today());
+
+  // findAttendanceGaps بتعتبر اليوم متسجّل لو فيه أي تسجيل واحد،
+  // فيوم اتسجل فيه ٣ عمال من ٢٠ مابيبانش ناقص. على الرئيسية ده مش
+  // كفاية — التذكير لازم يفضل ظاهر لحد ما كل العمال يتسجلوا.
+  const recordedToday = new Set(
+    attendanceRows.filter((a) => a.date === today()).map((a) => a.employee_id),
+  ).size;
+  const isRestDay = restDays(settings).includes(new Date().getDay());
+  const attendanceDue =
+    balances.length > 0 && !isRestDay && recordedToday < balances.length;
 
   // مرتب الشهر التقديري = مجموع إجمالي مرتبات العمال النشطين
   const byEmployee = new Map<string, SalaryComponent[]>();
@@ -183,6 +215,71 @@ export default async function Dashboard() {
 
   return (
     <div className="grid gap-4">
+      {/*
+        تذكير الحضور فوق كل حاجة.
+
+        ده الفعل الوحيد اللي لازم يتعمل **كل يوم**، وباقي الشاشات
+        بتستحمل التأجيل. اليوم اللي بيفوت مفيش طريقة ترجّعه غير
+        الذاكرة، وإقفال الشهر مالوش رجوع — فاليوم الناقص بيتحوّل
+        مرتب ناقص لعامل والخلاف بيبان بعد شهور.
+      */}
+      {attendanceDue && (
+        <div className="card p-4 border-negative">
+          <p className="text-[15px] font-bold neg mb-1">
+            {recordedToday === 0
+              ? "لسه ما سجلتش حضور النهاردة"
+              : "حضور النهاردة لسه ما خلصش"}
+          </p>
+          <p className="text-[13px] text-muted mb-3">
+            {recordedToday === 0 ? (
+              <>
+                <span className="num">{balances.length}</span> عامل لسه محصلهمش
+                تسجيل.
+              </>
+            ) : (
+              <>
+                اتسجّل <span className="num">{recordedToday}</span> من{" "}
+                <span className="num">{balances.length}</span> — فاضل{" "}
+                <span className="num">{balances.length - recordedToday}</span>.
+              </>
+            )}{" "}
+            لو اليوم فات من غير تسجيل، مفيش طريقة تعرف مين كان موجود غير إنك
+            تفتكر.
+          </p>
+          <Link href="/attendance" className="btn btn-primary">
+            {recordedToday === 0 ? "سجّل حضور النهاردة" : "كمّل حضور النهاردة"}
+          </Link>
+        </div>
+      )}
+
+      {balances.length > 0 && olderGaps.length > 0 && (
+        <div className="card p-3 bg-surface border-gold/50">
+          <p className="text-[14px] font-semibold mb-1">
+            <span className="num">{olderGaps.length}</span>{" "}
+            {olderGaps.length === 1 ? "يوم شغل" : "أيام شغل"} فاتت من غير تسجيل
+            حضور
+          </p>
+          <p className="text-[13px] text-muted mb-2">
+            {olderGaps
+              .slice(-5)
+              .map((d) => formatDate(d))
+              .join(" · ")}
+            {olderGaps.length > 5 ? " …" : ""}
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            {olderGaps.slice(-3).map((d) => (
+              <Link
+                key={d}
+                href={`/attendance?date=${d}`}
+                className="btn text-[13px]"
+              >
+                <span className="num">{formatDate(d)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* بيظهر بعد ما الأرصدة الافتتاحية تتدخل — قبل كده الأولوية ليها */}
       {openingDone && prevMonthOpen && (
         <div className="card p-3 bg-surface border-gold/50">
