@@ -22,6 +22,262 @@ export type Database = {
   }
   public: {
     Tables: {
+      customers: {
+        Row: {
+          address: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          is_vat: boolean
+          name: string
+          notes: string | null
+          phone: string | null
+          tax_number: string | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_vat?: boolean
+          name: string
+          notes?: string | null
+          phone?: string | null
+          tax_number?: string | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          is_vat?: boolean
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          tax_number?: string | null
+        }
+        Relationships: []
+      }
+      product_items: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          sort_order: number
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      invoices: {
+        Row: {
+          created_at: string
+          created_by: string
+          customer_id: string
+          id: string
+          invoice_date: string
+          is_voided: boolean
+          kind: string
+          notes: string | null
+          number: number
+          subtotal: number
+          total: number
+          vat_amount: number
+          vat_rate: number
+          voided_at: string | null
+          voided_by: string | null
+          voided_reason: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          customer_id: string
+          id?: string
+          invoice_date: string
+          is_voided?: boolean
+          kind: string
+          notes?: string | null
+          number: number
+          subtotal?: number
+          total?: number
+          vat_amount?: number
+          vat_rate?: number
+          voided_at?: string | null
+          voided_by?: string | null
+          voided_reason?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          customer_id?: string
+          id?: string
+          invoice_date?: string
+          is_voided?: boolean
+          kind?: string
+          notes?: string | null
+          number?: number
+          subtotal?: number
+          total?: number
+          vat_amount?: number
+          vat_rate?: number
+          voided_at?: string | null
+          voided_by?: string | null
+          voided_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_balances"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoice_items: {
+        Row: {
+          description: string | null
+          id: string
+          invoice_id: string
+          item_id: string
+          line_total: number
+          quantity_kg: number
+          size: string | null
+          sort_order: number
+          unit_price: number
+        }
+        Insert: {
+          description?: string | null
+          id?: string
+          invoice_id: string
+          item_id: string
+          line_total: number
+          quantity_kg: number
+          size?: string | null
+          sort_order?: number
+          unit_price: number
+        }
+        Update: {
+          description?: string | null
+          id?: string
+          invoice_id?: string
+          item_id?: string
+          line_total?: number
+          quantity_kg?: number
+          size?: string | null
+          sort_order?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "product_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_ledger: {
+        Row: {
+          amount: number
+          customer_id: string
+          description: string | null
+          entry_date: string
+          entry_type: string
+          id: string
+          invoice_id: string | null
+          is_voided: boolean
+          recorded_at: string
+          recorded_by: string
+          voided_at: string | null
+          voided_by: string | null
+          voided_reason: string | null
+        }
+        Insert: {
+          amount: number
+          customer_id: string
+          description?: string | null
+          entry_date: string
+          entry_type: string
+          id?: string
+          invoice_id?: string | null
+          is_voided?: boolean
+          recorded_at?: string
+          recorded_by: string
+          voided_at?: string | null
+          voided_by?: string | null
+          voided_reason?: string | null
+        }
+        Update: {
+          amount?: number
+          customer_id?: string
+          description?: string | null
+          entry_date?: string
+          entry_type?: string
+          id?: string
+          invoice_id?: string | null
+          is_voided?: boolean
+          recorded_at?: string
+          recorded_by?: string
+          voided_at?: string | null
+          voided_by?: string | null
+          voided_reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_ledger_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_ledger_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_ledger_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_users: {
         Row: {
           created_at: string
@@ -624,6 +880,16 @@ export type Database = {
       }
     }
     Views: {
+      customer_balances: {
+        Row: {
+          balance: number | null
+          id: string | null
+          is_active: boolean | null
+          name: string | null
+          oldest_invoice_date: string | null
+        }
+        Relationships: []
+      }
       employee_balances: {
         Row: {
           balance: number | null

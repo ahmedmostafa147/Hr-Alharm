@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/login/actions";
 import { LinkHint } from "./link-hint";
+import { VersionLink } from "./version-link";
 import {
   AttendanceIcon,
   BonusIcon,
@@ -164,6 +165,9 @@ export function Nav({
         </nav>
 
         <div className="border-t border-line p-3 shrink-0">
+          <div className="mb-2">
+            <VersionLink compact />
+          </div>
           <div className="flex items-center gap-1.5 mb-2 min-w-0">
             <span className="text-[13px] text-muted truncate">{userName}</span>
             {!isEditor && <ViewerBadge />}
@@ -235,6 +239,9 @@ export function Nav({
                 </Link>
               ))}
             </nav>
+            <div className="px-3 pb-2 pt-1 border-t border-line mt-1">
+              <VersionLink compact />
+            </div>
           </div>
         </div>
       )}
