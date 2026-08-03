@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
+import { orThrow } from "@/lib/db";
 import { monthLabel } from "@/lib/dates";
 import { BigMoney, Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
@@ -50,6 +51,83 @@ export default async function Dashboard() {
     .maybeSingle();
 
   const prevMonthOpen = prevRun?.status !== "finalized";
+
+  // المبيعات والمشتريات — الأرقام دي هي شغل المصنع اليومي دلوقتي،
+  // فمينفعش الرئيسية تفضل عمال ومرتبات بس
+  const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+
+  const customerBalances =
+    orThrow(
+      await supabase
+        .from("customer_balances")
+        .select("id, name, balance, is_active"),
+      "أرصدة العملاء",
+    ) ?? [];
+
+  const supplierBalances =
+    orThrow(
+      await supabase.from("supplier_balances").select("balance, is_active"),
+      "أرصدة الموردين",
+    ) ?? [];
+
+  const monthInvoices =
+    orThrow(
+      await supabase
+        .from("invoices")
+        .select("kind, total")
+        .eq("is_voided", false)
+        .gte("invoice_date", monthStart)
+        .lte("invoice_date", today()),
+      "فواتير الشهر",
+    ) ?? [];
+
+  // المرتجع بينقّص من مبيعات الشهر، زي ما بينقّص من حساب العميل
+  const monthSales = monthInvoices.reduce(
+    (s, v) =>
+      v.kind === "return" ? s - toBigInt(v.total) : s + toBigInt(v.total),
+    0n,
+  );
+
+  let dueFromCustomers = 0n;
+  for (const c of customerBalances) {
+    if (!c.is_active) continue;
+    const v = toBigInt(c.balance ?? 0);
+    if (v > 0n) dueFromCustomers += v;
+  }
+
+  let dueToSuppliers = 0n;
+  for (const s of supplierBalances) {
+    if (!s.is_active) continue;
+    const v = toBigInt(s.balance ?? 0);
+    if (v > 0n) dueToSuppliers += v;
+  }
+
+  const topCustomers = customerBalances
+    .filter((c) => c.is_active && toBigInt(c.balance ?? 0) > 0n)
+    .sort((a, b) =>
+      toBigInt(a.balance ?? 0) > toBigInt(b.balance ?? 0) ? -1 : 1,
+    )
+    .slice(0, 5);
+
+  const hasSalesData = customerBalances.length > 0 || supplierBalances.length > 0;
+
+  // نفس خطر أرصدة العمال: عميل موجود من غير رصيد افتتاحي معناه
+  // إن كشف حسابه هيطلع ناقص اللي كان عليه قبل النظام
+  const custOpeningRes = await supabase
+    .from("customer_ledger")
+    .select("id", { count: "exact", head: true })
+    .eq("entry_type", "opening_balance")
+    .eq("is_voided", false);
+  const supOpeningRes = await supabase
+    .from("supplier_ledger")
+    .select("id", { count: "exact", head: true })
+    .eq("entry_type", "opening_balance")
+    .eq("is_voided", false);
+
+  const customerOpeningMissing =
+    customerBalances.some((c) => c.is_active) && (custOpeningRes.count ?? 0) === 0;
+  const supplierOpeningMissing =
+    supplierBalances.some((s) => s.is_active) && (supOpeningRes.count ?? 0) === 0;
 
   const balances = (balancesRes.data ?? []).filter((b) => b.is_active);
 
@@ -137,6 +215,108 @@ export default async function Dashboard() {
             إدخال الأرصدة الافتتاحية
           </Link>
         </div>
+      )}
+
+      {(customerOpeningMissing || supplierOpeningMissing) && (
+        <div className="card p-3 border-negative">
+          <p className="text-[14px] font-semibold neg mb-1">
+            {customerOpeningMissing && supplierOpeningMissing
+              ? "أرصدة العملاء والموردين الافتتاحية لسه ما اتدخلتش"
+              : customerOpeningMissing
+                ? "أرصدة العملاء الافتتاحية لسه ما اتدخلتش"
+                : "أرصدة الموردين الافتتاحية لسه ما اتدخلتش"}
+          </p>
+          <p className="text-[13px] text-muted mb-2">
+            اللي كان عليهم أو علينا قبل النظام مش متسجّل، والأرصدة اللي بتشوفها
+            بتحسب الفواتير اللي اتكتبت هنا وبس.
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            {customerOpeningMissing && (
+              <Link href="/setup/customers" className="btn btn-primary text-[13px]">
+                أرصدة العملاء
+              </Link>
+            )}
+            {supplierOpeningMissing && (
+              <Link href="/setup/suppliers" className="btn btn-primary text-[13px]">
+                أرصدة الموردين
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* المبيعات والمشتريات: الفلوس اللي بره المصنع رايحة وجاية */}
+      {hasSalesData && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <section className="card p-4">
+            <h2 className="text-[13px] font-semibold text-muted mb-1">
+              مطلوب من العملاء
+            </h2>
+            <BigMoney value={dueFromCustomers} />
+            <p className="text-[13px] text-muted mt-1.5">
+              فلوس بضاعة خرجت من المصنع ولسه ما اتحصلتش.
+            </p>
+            <Link
+              href="/customers"
+              className="btn text-[13px] mt-2 inline-block"
+            >
+              العملاء
+            </Link>
+          </section>
+
+          <section className="card p-4">
+            <h2 className="text-[13px] font-semibold text-muted mb-1">
+              مطلوب منك للموردين
+            </h2>
+            <BigMoney value={dueToSuppliers} />
+            <p className="text-[13px] text-muted mt-1.5">
+              خامات دخلت المصنع ولسه ما اتدفعش تمنها.
+            </p>
+            <Link
+              href="/suppliers"
+              className="btn text-[13px] mt-2 inline-block"
+            >
+              الموردين
+            </Link>
+          </section>
+        </div>
+      )}
+
+      {hasSalesData && (
+        <section className="card p-3">
+          <h2 className="text-[13px] font-semibold text-muted mb-1">
+            مبيعات {monthLabel(now.getFullYear(), now.getMonth() + 1)} لحد
+            النهاردة
+          </h2>
+          <Money value={monthSales} className="!text-[22px] font-semibold" />
+          <p className="text-[12px] text-muted mt-1">
+            بعد خصم المرتجعات. الفواتير الملغية مش داخلة.
+          </p>
+        </section>
+      )}
+
+      {topCustomers.length > 0 && (
+        <section className="card overflow-hidden">
+          <h2 className="text-[13px] font-semibold text-muted px-3 py-2 border-b border-line">
+            أكبر اللي مطلوب من العملاء
+          </h2>
+          <table className="tbl">
+            <tbody>
+              {topCustomers.map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <Link href={`/customers/${c.id}`} className="hover:underline">
+                      {c.name}
+                    </Link>
+                  </td>
+                  <td className="money w-32">
+                    <Money value={toBigInt(c.balance ?? 0)} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
 
       {/* الرقم اللي لازم يتشاف كل يوم */}

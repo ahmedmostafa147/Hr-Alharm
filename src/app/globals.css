@@ -126,6 +126,14 @@ body {
 .field[aria-invalid="true"] {
   border-color: var(--negative);
 }
+/* الخانة المقفولة لازم تبان مقفولة — من غير كده حد يحاول يكتب فيها
+   ويفتكر إن الكتابة ضاعت، وده بيحصل في شاشة الأرصدة الافتتاحية
+   للناس اللي رصيدهم اتسجّل قبل كده. */
+.field:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: not-allowed;
+}
 
 .btn {
   border-radius: 6px;

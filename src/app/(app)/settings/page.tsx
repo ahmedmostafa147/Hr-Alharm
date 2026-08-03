@@ -24,11 +24,27 @@ export default async function SettingsPage() {
           <Link href="/settings/components" className="btn text-[14px]">
             مكوّنات المرتب
           </Link>
-          <Link href="/setup" className="btn text-[14px]">
-            الأرصدة الافتتاحية
-          </Link>
         </div>
       </div>
+
+      <section className="card p-4">
+        <h2 className="text-[14px] font-semibold mb-1">الأرصدة الافتتاحية</h2>
+        <p className="text-[13px] text-muted mb-3">
+          اللي كان في دفترك القديم قبل ما تستخدم النظام. كل قسم بيتدخل مرة
+          واحدة بس.
+        </p>
+        <div className="flex gap-2 flex-wrap">
+          <Link href="/setup" className="btn text-[14px]">
+            العمال
+          </Link>
+          <Link href="/setup/customers" className="btn text-[14px]">
+            العملاء
+          </Link>
+          <Link href="/setup/suppliers" className="btn text-[14px]">
+            الموردين
+          </Link>
+        </div>
+      </section>
 
       <div className="card p-4">
         {isEditor ? (
