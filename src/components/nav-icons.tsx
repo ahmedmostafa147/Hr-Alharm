@@ -124,6 +124,26 @@ export function SuppliersIcon({ className }: IconProps) {
   );
 }
 
+export function ProductionIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 21V10l5 3V10l5 3V6l6 4v11Z" />
+      <path d="M2 21h20" />
+      <path d="M7 17h.01M12 17h.01M17 17h.01" />
+    </svg>
+  );
+}
+
+export function StockIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5Z" />
+      <path d="m3 8.5 9 4.5 9-4.5" />
+      <path d="M12 13v7" />
+    </svg>
+  );
+}
+
 export function PurchasesIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>

@@ -31,6 +31,15 @@ export function parseKg(input: string): bigint {
   return value;
 }
 
+/** زي parseKg بس بيرجّع null بدل ما يرمي — للتحقق الفوري في الفورمات */
+export function parseKgSafe(input: string): bigint | null {
+  try {
+    return parseKg(input);
+  } catch {
+    return null;
+  }
+}
+
 /** 100500 → «100.5» */
 export function formatKg(thousandths: bigint): string {
   const whole = thousandths / KG_SCALE;

@@ -16,8 +16,10 @@ import {
   HomeIcon,
   MoreIcon,
   PayrollIcon,
+  ProductionIcon,
   PurchasesIcon,
   ReportsIcon,
+  StockIcon,
   SettingsIcon,
   SuppliersIcon,
   TransactionsIcon,
@@ -60,6 +62,13 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     items: [
       { href: "/suppliers", label: "الموردين", Icon: SuppliersIcon },
       { href: "/purchases", label: "فواتير الشراء", Icon: PurchasesIcon },
+    ],
+  },
+  {
+    title: "التشغيل والمخزن",
+    items: [
+      { href: "/production", label: "أوامر التشغيل", Icon: ProductionIcon },
+      { href: "/stock", label: "المخزن", Icon: StockIcon },
     ],
   },
   {
