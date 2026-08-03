@@ -1545,6 +1545,8 @@ export type Database = {
           status: string
           target_kg: number
           tolerance_percent: number
+          tolling_invoice_id: string | null
+          tolling_purchase_id: string | null
           tolling_rate: number | null
           tolling_supplier_id: string | null
         }
@@ -1565,6 +1567,8 @@ export type Database = {
           status?: string
           target_kg: number
           tolerance_percent?: number
+          tolling_invoice_id?: string | null
+          tolling_purchase_id?: string | null
           tolling_rate?: number | null
           tolling_supplier_id?: string | null
         }
@@ -1585,6 +1589,8 @@ export type Database = {
           status?: string
           target_kg?: number
           tolerance_percent?: number
+          tolling_invoice_id?: string | null
+          tolling_purchase_id?: string | null
           tolling_rate?: number | null
           tolling_supplier_id?: string | null
         }
@@ -1608,6 +1614,20 @@ export type Database = {
             columns: ["product_item_id"]
             isOneToOne: false
             referencedRelation: "product_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_tolling_invoice_id_fkey"
+            columns: ["tolling_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_tolling_purchase_id_fkey"
+            columns: ["tolling_purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_invoices"
             referencedColumns: ["id"]
           },
           {

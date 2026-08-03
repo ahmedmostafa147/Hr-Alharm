@@ -35,7 +35,7 @@ export default async function WorkOrderPage(props: {
     await supabase
       .from("work_orders")
       .select(
-        "id, number, order_date, kind, status, target_kg, tolerance_percent, description, notes, tolling_rate, cancelled_reason, product_items(name), customers(id, name), suppliers(id, name)",
+        "id, number, order_date, kind, status, target_kg, tolerance_percent, description, notes, tolling_rate, tolling_invoice_id, tolling_purchase_id, cancelled_reason, product_items(name), customers(id, name), suppliers(id, name)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -138,6 +138,27 @@ export default async function WorkOrderPage(props: {
   const maxWaste = Number(settings.max_waste_percent ?? "7");
   const wastePercent = issuedKg > 0 ? (totalWaste * 100) / issuedKg : 0;
 
+  // المصنعية: الأمر ده شغل بمقابل، والمقابل = التام × سعر الكيلو.
+  // بيتحاسب في فاتورة عادية، والفاتورة بتترابط بالأمر عشان مايتحاسبش
+  // مرتين.
+  const isTolling = order.kind !== "own" && order.tolling_rate !== null;
+  const tollingAmount =
+    isTolling && finished > 0
+      ? BigInt(Math.round(Number(order.tolling_rate) * finished))
+      : 0n;
+
+  let tollingItemId = "";
+  if (isTolling && !order.tolling_invoice_id && order.kind === "tolling_in") {
+    const { data: svc } = await supabase
+      .from("product_items")
+      .select("id")
+      .eq("category", "مصنعية")
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    tollingItemId = svc?.id ?? "";
+  }
+
   const isOpen = order.status === "open";
   const party = order.customers ?? order.suppliers;
 
@@ -220,6 +241,77 @@ export default async function WorkOrderPage(props: {
           )}
         </dl>
       </section>
+
+      {isTolling && (
+        <section className="card p-4 grid gap-2">
+          <h2 className="text-[14px] font-semibold">
+            {order.kind === "tolling_in"
+              ? "المصنعية المستحقة لك"
+              : "المصنعية المستحقة عليك"}
+          </h2>
+
+          {finished === 0 ? (
+            <p className="text-[13px] text-muted">
+              لسه مفيش تام طالع من الأمر، فمفيش مصنعية تتحاسب. سجّل تشغيلة
+              المقص الأول.
+            </p>
+          ) : (
+            <>
+              <p className="text-[14px]">
+                <span className="num">{finished}</span> كيلو ×{" "}
+                <Money value={toBigInt(order.tolling_rate)} /> ={" "}
+                <strong>
+                  <Money value={tollingAmount} />
+                </strong>
+              </p>
+
+              {order.kind === "tolling_in" ? (
+                order.tolling_invoice_id ? (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[13px] pos">
+                      اتحاسب عليه بفاتورة.
+                    </span>
+                    <Link
+                      href={`/invoices/${order.tolling_invoice_id}`}
+                      className="btn text-[13px]"
+                    >
+                      افتح الفاتورة
+                    </Link>
+                  </div>
+                ) : isEditor && tollingItemId && order.customers?.id ? (
+                  <Link
+                    href={`/invoices/new?customer=${order.customers.id}&item=${tollingItemId}&qty=${finished}&price=${(Number(order.tolling_rate) / 100).toFixed(2)}&desc=${encodeURIComponent(`مصنعية أمر رقم ${order.number}`)}&order=${order.id}`}
+                    className="btn btn-primary w-fit text-[14px]"
+                  >
+                    اعمل فاتورة المصنعية
+                  </Link>
+                ) : (
+                  <p className="text-[13px] text-muted">
+                    {!order.customers?.id
+                      ? "الأمر مالوش عميل محدد، فمينفعش تتعمل له فاتورة."
+                      : "لسه ماتحاسبش عليه."}
+                  </p>
+                )
+              ) : order.tolling_purchase_id ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[13px] pos">اتحاسب بفاتورة شراء.</span>
+                  <Link
+                    href={`/purchases/${order.tolling_purchase_id}`}
+                    className="btn text-[13px]"
+                  >
+                    افتح الفاتورة
+                  </Link>
+                </div>
+              ) : (
+                <p className="text-[13px] text-muted">
+                  ده شغل عند مورد — سجّله فاتورة شراء عليه ببند «مصنعية تصنيع
+                  عند الغير».
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {/* الأرقام */}
       <div className="grid gap-3 sm:grid-cols-4">

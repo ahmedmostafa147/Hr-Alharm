@@ -173,9 +173,61 @@ export async function createPurchase(
     return { error: `ما اتقيدتش في الحساب: ${ledgerErr.message}` };
   }
 
+  // الخامة بتدخل المخزن مع الفاتورة (والمرتجع بيطلّعها) — زي فاتورة
+  // البيع بالظبط بس بالعكس. من غير الحركة دي الفاتورة بتتقيد على
+  // المورد والخامة تفضل مش موجودة في المخزن، وأول صرف يوديه بالسالب.
+  //
+  // المصنعية عند الغير شغل مش خامة، فمالهاش حركة مخزن.
+  const { data: materialRows } = await supabase
+    .from("material_items")
+    .select("id, category")
+    .in(
+      "id",
+      lines.map((l) => l.material_id),
+    );
+
+  const serviceMaterials = new Set(
+    (materialRows ?? [])
+      .filter((m) => m.category === "خدمة")
+      .map((m) => m.id),
+  );
+  const stockLines = lines.filter((l) => !serviceMaterials.has(l.material_id));
+
+  const { error: stockErr } =
+    stockLines.length === 0
+      ? { error: null }
+      : await supabase.from("stock_movements").insert(
+          stockLines.map((l) => ({
+            material_id: l.material_id,
+            movement_type:
+              kind === "return" ? "purchase_return_out" : "purchase_in",
+            quantity_kg:
+              kind === "return" ? -l.quantity_kg : l.quantity_kg,
+            // تكلفة الكيلو من الفاتورة نفسها، متخزّنة snapshot على
+            // الحركة عشان تفضل زي ما هي لو السعر اتغيّر بعدين
+            unit_cost: Number(l.unit_price),
+            movement_date: invoiceDate,
+            purchase_id: purchase.id,
+            description:
+              kind === "return"
+                ? `مرتجع مشتريات رقم ${purchase.number}`
+                : `فاتورة شراء رقم ${purchase.number}`,
+            recorded_by: user.email ?? "",
+          })),
+        );
+
   revalidatePath("/purchases");
+  revalidatePath("/stock");
   revalidatePath(`/suppliers/${supplierId}`);
   revalidatePath("/suppliers");
+
+  // الفاتورة اتسجلت واتقيدت خلاص. مانرجّعهاش عشان المخزن — بنسيب
+  // المستخدم يظبّطه من الجرد بدل ما نلغي فاتورة اتسجلت فعلاً.
+  if (stockErr) {
+    redirect(
+      `/purchases/${purchase.id}?stock_error=${encodeURIComponent(stockErr.message)}`,
+    );
+  }
   redirect(`/purchases/${purchase.id}`);
 }
 
@@ -219,8 +271,26 @@ export async function voidPurchase(
     .eq("is_voided", false);
   if (le) return { error: `الفاتورة اتلغت بس الحركة لأ: ${le.message}` };
 
+  // الخامة تطلع من المخزن تاني. الحركة بتتلغي مش بتتمسح — الدفتر
+  // append-only.
+  const { error: se } = await supabase
+    .from("stock_movements")
+    .update({
+      is_voided: true,
+      voided_reason: reason,
+      voided_by: by,
+      voided_at: now,
+    })
+    .eq("purchase_id", id)
+    .eq("is_voided", false);
+
   revalidatePath(`/purchases/${id}`);
   revalidatePath("/purchases");
+  revalidatePath("/stock");
   revalidatePath("/suppliers");
-  return { ok: "الفاتورة اتلغت واتشالت من حساب المورد." };
+  return {
+    ok: se
+      ? `الفاتورة اتلغت واتشالت من حساب المورد — بس المخزن ما اتعدلش (${se.message})، ظبّطه من الجرد.`
+      : "الفاتورة اتلغت، واتشالت من حساب المورد، والخامة طلعت من المخزن.",
+  };
 }

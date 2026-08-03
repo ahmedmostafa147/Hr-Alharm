@@ -24,6 +24,8 @@ const MOVE_LABEL: Record<string, string> = {
   sale_out: "بيع",
   sale_return_in: "مرتجع مبيعات",
   adjustment: "تسوية جرد",
+  third_party_in: "استلام بضاعة الغير",
+  third_party_out: "تسليم بضاعة الغير",
 };
 
 const kg = (n: number) => n.toLocaleString("ar-EG", { maximumFractionDigits: 3 });

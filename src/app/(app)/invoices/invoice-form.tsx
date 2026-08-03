@@ -41,12 +41,18 @@ export function InvoiceForm({
   today,
   vatRate,
   defaultCustomer,
+  defaultLine,
+  workOrderId,
 }: {
   customers: CustomerOption[];
   items: ItemOption[];
   today: string;
   vatRate: string;
   defaultCustomer?: string;
+  /** سطر جاهز — بييجي من أمر تشغيل بمصنعية عشان مايتكتبش بالإيد */
+  defaultLine?: { itemId: string; desc: string; qty: string; price: string };
+  /** الأمر اللي الفاتورة دي بتحاسب عليه — بيتربط بيها بعد الحفظ */
+  workOrderId?: string;
 }) {
   const [state, formAction] = useActionState<FormState, FormData>(
     createInvoice,
@@ -54,7 +60,19 @@ export function InvoiceForm({
   );
   const [customerId, setCustomerId] = useState(defaultCustomer ?? "");
   const [kind, setKind] = useState("sale");
-  const [lines, setLines] = useState<Line[]>([emptyLine(0)]);
+  const [lines, setLines] = useState<Line[]>(() =>
+    defaultLine
+      ? [
+          {
+            ...emptyLine(0),
+            itemId: defaultLine.itemId,
+            desc: defaultLine.desc,
+            qty: defaultLine.qty,
+            price: defaultLine.price,
+          },
+        ]
+      : [emptyLine(0)],
+  );
   const [nextKey, setNextKey] = useState(1);
 
   const customer = customers.find((c) => c.id === customerId);
@@ -94,6 +112,9 @@ export function InvoiceForm({
 
   return (
     <form action={formAction} className="grid gap-4">
+      {workOrderId && (
+        <input type="hidden" name="work_order_id" value={workOrderId} />
+      )}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <label className="label" htmlFor="customer_id">

@@ -19,6 +19,8 @@ const MOVE_LABEL: Record<string, string> = {
   sale_out: "بيع",
   sale_return_in: "مرتجع مبيعات",
   adjustment: "تسوية جرد",
+  third_party_in: "استلام بضاعة الغير",
+  third_party_out: "تسليم بضاعة الغير",
 };
 
 export default async function StockPage(props: {
@@ -107,6 +109,9 @@ export default async function StockPage(props: {
           </Link>
           <Link href="/stock/count" className="btn text-[14px]">
             الجرد
+          </Link>
+          <Link href="/stock/third-party" className="btn text-[14px]">
+            استلام بضاعة الغير
           </Link>
         </div>
       </div>

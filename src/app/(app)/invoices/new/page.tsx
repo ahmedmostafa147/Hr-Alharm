@@ -10,9 +10,23 @@ import { todayISO } from "@/lib/dates";
 export const dynamic = "force-dynamic";
 
 export default async function NewInvoicePage(props: {
-  searchParams: Promise<{ customer?: string }>;
+  searchParams: Promise<{
+    customer?: string;
+    item?: string;
+    qty?: string;
+    price?: string;
+    desc?: string;
+    order?: string;
+  }>;
 }) {
-  const { customer } = await props.searchParams;
+  const {
+    customer,
+    item,
+    qty,
+    price,
+    desc,
+    order: workOrderId,
+  } = await props.searchParams;
   const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
 
@@ -74,6 +88,17 @@ export default async function NewInvoicePage(props: {
           today={todayISO()}
           vatRate={settings.vat_rate ?? "14"}
           defaultCustomer={customer}
+          defaultLine={
+            item
+              ? {
+                  itemId: item,
+                  desc: desc ?? "",
+                  qty: qty ?? "",
+                  price: price ?? "",
+                }
+              : undefined
+          }
+          workOrderId={workOrderId}
         />
       )}
     </div>

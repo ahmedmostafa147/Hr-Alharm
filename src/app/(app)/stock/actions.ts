@@ -236,6 +236,101 @@ export async function postStocktake(
   };
 }
 
+export interface ThirdPartyState {
+  error?: string;
+  ok?: string;
+}
+
+/**
+ * استلام وتسليم بضاعة الغير.
+ *
+ * زميل بيجيب بكر أو خامة عشان نصنّعها له، وبترجع له بعد ما تخلص.
+ * البضاعة دي في الحوش فعلاً فلازم تتعدّ في الجرد، بس مالهاش تكلفة
+ * عندنا ومابتدخلش قيمة مخزوننا — عشان كده is_third_party والتكلفة
+ * فاضية دايمًا (والداتابيز بترفض غير كده).
+ */
+export async function recordThirdParty(
+  _prev: ThirdPartyState,
+  fd: FormData,
+): Promise<ThirdPartyState> {
+  const { supabase, user, isEditor } = await requireUser();
+  if (!isEditor) return { error: VIEWER_BLOCKED };
+
+  const direction = String(fd.get("direction") ?? "in");
+  const movementDate = String(fd.get("movement_date") ?? "");
+  const raw = String(fd.get("item_id") ?? "");
+  const customerId = String(fd.get("customer_id") ?? "") || null;
+  const note = String(fd.get("description") ?? "").trim();
+
+  if (!["in", "out"].includes(direction))
+    return { error: "الاتجاه غير معروف" };
+  if (!movementDate) return { error: "التاريخ مطلوب" };
+
+  const [kindRaw, itemId] = raw.split(":");
+  if (!itemId || !["material", "product"].includes(kindRaw))
+    return { error: "اختار الصنف" };
+
+  const parsed = parseKgSafe(String(fd.get("quantity_kg") ?? ""));
+  if (parsed === null) return { error: "كمية غير صالحة" };
+  if (parsed <= 0n) return { error: "الكمية لازم تكون أكبر من صفر" };
+  const qty = Number(parsed) / 1000;
+
+  // التسليم مايزيدش عن اللي عندنا فعلاً — ده تحذير الرصيد السالب
+  // بس هنا منع، لأن بضاعة الغير رصيدها السالب معناه إننا سلّمنا
+  // حاجة أصلاً مادخلتش، وده غلط تسجيل مش تأخير
+  if (direction === "out") {
+    const { data: bal } = await supabase
+      .from("stock_balances")
+      .select("balance_kg")
+      .eq("item_id", itemId)
+      .eq("is_third_party", true)
+      .maybeSingle();
+
+    const have = Number(bal?.balance_kg ?? 0);
+    if (have < qty) {
+      return {
+        error: `مالكش غير ${have} كيلو من الصنف ده من بضاعة الغير — مينفعش تسلّم ${qty}.`,
+      };
+    }
+  }
+
+  let owner = "";
+  if (customerId) {
+    const { data: c } = await supabase
+      .from("customers")
+      .select("name")
+      .eq("id", customerId)
+      .maybeSingle();
+    if (c?.name) owner = c.name;
+  }
+
+  const label = direction === "in" ? "استلام بضاعة الغير" : "تسليم بضاعة الغير";
+  const description = [label, owner, note].filter(Boolean).join(" — ");
+
+  const { error } = await supabase.from("stock_movements").insert({
+    material_id: kindRaw === "material" ? itemId : null,
+    product_item_id: kindRaw === "product" ? itemId : null,
+    movement_type: direction === "in" ? "third_party_in" : "third_party_out",
+    quantity_kg: direction === "in" ? qty : -qty,
+    unit_cost: null,
+    is_third_party: true,
+    movement_date: movementDate,
+    description,
+    recorded_by: user.email ?? "",
+  });
+
+  if (error) return { error: `ما اتسجلش: ${error.message}` };
+
+  revalidatePath("/stock/third-party");
+  revalidatePath("/stock");
+  return {
+    ok:
+      direction === "in"
+        ? `اتسجل استلام ${qty} كيلو.`
+        : `اتسجل تسليم ${qty} كيلو.`,
+  };
+}
+
 /** مسح ورقة جرد لسه ماترحّلتش — المترحّل مابيتمسحش */
 export async function deleteStocktake(
   _prev: CountState,

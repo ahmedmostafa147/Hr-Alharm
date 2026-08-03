@@ -260,6 +260,19 @@ export async function createInvoice(
           })),
         );
 
+  // لو الفاتورة دي مصنعية أمر تشغيل، نربطها بيه عشان الأمر مايتحاسبش
+  // مرتين ويبان عليه إنه اتحاسب
+  const workOrderId = String(fd.get("work_order_id") ?? "");
+  if (workOrderId && kind === "sale") {
+    await supabase
+      .from("work_orders")
+      .update({ tolling_invoice_id: invoice.id })
+      .eq("id", workOrderId)
+      .is("tolling_invoice_id", null);
+    revalidatePath(`/production/${workOrderId}`);
+    revalidatePath("/production");
+  }
+
   revalidatePath("/stock");
   revalidatePath("/invoices");
   revalidatePath(`/customers/${customerId}`);

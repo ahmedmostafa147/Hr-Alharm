@@ -17,8 +17,10 @@ export const dynamic = "force-dynamic";
 
 export default async function PurchasePage(props: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ stock_error?: string }>;
 }) {
   const { id } = await props.params;
+  const { stock_error: stockError } = await props.searchParams;
   const { supabase, isEditor } = await requireUser();
   const settings = await loadSettings(supabase);
 
@@ -53,6 +55,12 @@ export default async function PurchasePage(props: {
 
   return (
     <div className="grid gap-3">
+      {stockError && (
+        <p className="card p-3 text-[13px] neg no-print">
+          الفاتورة اتسجلت واتقيدت على المورد، بس الخامة ما دخلتش المخزن
+          ({stockError}). ظبّط الرصيد من الجرد.
+        </p>
+      )}
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <Link href="/purchases" className="btn text-[14px]">
