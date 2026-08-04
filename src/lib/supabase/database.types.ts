@@ -470,6 +470,7 @@ export type Database = {
         Row: {
           amount: number
           batch_id: string | null
+          cap_override: Json | null
           description: string | null
           employee_id: string
           entry_date: string
@@ -488,6 +489,7 @@ export type Database = {
         Insert: {
           amount: number
           batch_id?: string | null
+          cap_override?: Json | null
           description?: string | null
           employee_id: string
           entry_date: string
@@ -506,6 +508,7 @@ export type Database = {
         Update: {
           amount?: number
           batch_id?: string | null
+          cap_override?: Json | null
           description?: string | null
           employee_id?: string
           entry_date?: string

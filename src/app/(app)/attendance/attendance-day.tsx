@@ -234,6 +234,7 @@ export function AttendanceDay({
         </button>
         <input
           type="date"
+          aria-label="تاريخ الحضور"
           value={date}
           onChange={(e) =>
             e.target.value && router.push(`/attendance?date=${e.target.value}`)
@@ -361,6 +362,7 @@ export function AttendanceDay({
                         min="0"
                         max="24"
                         step="0.25"
+                        aria-label={`ساعات ${e.name}`}
                         value={r?.hours ?? 0}
                         disabled={!r?.status || !canEdit}
                         onChange={(ev) =>
@@ -387,6 +389,7 @@ export function AttendanceDay({
                         min="0"
                         max="24"
                         step="0.25"
+                        aria-label={`ساعات إضافي ${e.name}`}
                         value={r?.overtime ?? 0}
                         disabled={!r?.status || !canEdit}
                         onChange={(ev) =>

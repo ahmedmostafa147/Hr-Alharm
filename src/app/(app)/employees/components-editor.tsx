@@ -111,6 +111,7 @@ export function ComponentsEditor({
                   <div className="flex items-center gap-1.5">
                     <input
                       name={`amount_${t.id}`}
+                        aria-label={`قيمة ${t.name}`}
                       value={values[t.id] ?? ""}
                       onChange={(e) =>
                         setValues((v) => ({ ...v, [t.id]: e.target.value }))

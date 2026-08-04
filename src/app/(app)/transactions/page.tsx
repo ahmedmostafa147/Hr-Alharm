@@ -39,7 +39,7 @@ export default async function TransactionsPage() {
     supabase
       .from("ledger_entries")
       .select(
-        "id, employee_id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, employees(name)",
+        "id, employee_id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, cap_override, employees(name)",
       )
       .order("recorded_at", { ascending: false })
       .limit(50),

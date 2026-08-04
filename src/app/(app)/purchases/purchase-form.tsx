@@ -200,7 +200,7 @@ export function PurchaseForm({
         </div>
 
         <div className="grid gap-3 lg:gap-1 px-3 pb-3">
-          {lines.map((l) => (
+          {lines.map((l, i) => (
             <div
               key={l.key}
               className="grid grid-cols-2 gap-2 rounded-md border border-line p-3 lg:border-0 lg:p-0 lg:grid-cols-[minmax(9rem,1.3fr)_minmax(8rem,1.5fr)_6rem_7rem_7rem_2.5rem] lg:items-center"
@@ -212,6 +212,7 @@ export function PurchaseForm({
                 <select
                   id={`material_${l.key}`}
                   name={`material_${l.key}`}
+                    aria-label={`الخامة — سطر ${i + 1}`}
                   value={l.materialId}
                   onChange={(e) => set(l.key, { materialId: e.target.value })}
                   className="field !py-1"
@@ -236,6 +237,7 @@ export function PurchaseForm({
                 <input
                   id={`desc_${l.key}`}
                   name={`desc_${l.key}`}
+                    aria-label={`البيان — سطر ${i + 1}`}
                   value={l.desc}
                   onChange={(e) => set(l.key, { desc: e.target.value })}
                   placeholder="نوع أو لون الخامة"
@@ -250,6 +252,7 @@ export function PurchaseForm({
                 <input
                   id={`qty_${l.key}`}
                   name={`qty_${l.key}`}
+                    aria-label={`الكمية بالكيلو — سطر ${i + 1}`}
                   value={l.qty}
                   onChange={(e) => set(l.key, { qty: e.target.value })}
                   inputMode="decimal"
@@ -265,6 +268,7 @@ export function PurchaseForm({
                 <input
                   id={`price_${l.key}`}
                   name={`price_${l.key}`}
+                    aria-label={`سعر الكيلو — سطر ${i + 1}`}
                   value={l.price}
                   onChange={(e) => set(l.key, { price: e.target.value })}
                   inputMode="decimal"

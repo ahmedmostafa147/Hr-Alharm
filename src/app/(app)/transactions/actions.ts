@@ -4,11 +4,29 @@ import { revalidatePath } from "next/cache";
 import { orThrow } from "@/lib/db";
 import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
-import { signedAmount, type EntryType } from "@/lib/ledger";
+import {
+  signedAmount,
+  checkAdvanceCap,
+  referenceSalary,
+  type EntryType,
+} from "@/lib/ledger";
+import { loadAllComponents, loadBalances } from "@/lib/employees";
+import { loadSettings, settingBig } from "@/lib/settings";
 
 export interface FormState {
   error?: string;
   ok?: string;
+  /**
+   * السلفة عدّت السقف. الشاشة بتعرض الأرقام والمستخدم يوافق ويبعت
+   * تاني — والموافقة ساعتها بتتسجل على الحركة نفسها.
+   */
+  capWarning?: {
+    requested: string;
+    cappedPortion: string;
+    cap: string;
+    fromOwnBalance: string;
+    capPercent: string;
+  };
 }
 
 /** الأنواع اللي المستخدم يقدر يسجّلها بإيده. الباقي بيتقيّد من تشغيل المرتب. */
@@ -47,12 +65,65 @@ export async function recordEntry(
   // المستخدم بيدخل مبلغ موجب دايمًا — النظام هو اللي بيحط الإشارة
   const amount = signedAmount(type, magnitude);
 
+  /*
+   * السقف بيتحسب هنا من الأول، مش بياخد كلام المتصفح.
+   *
+   * الشاشة بتحسبه كمان عشان التحذير يبان وانت بتكتب، بس اللي بيتسجل
+   * لازم يكون محسوب من الرصيد والمرتب اللي في الداتابيز دلوقتي —
+   * الأرقام في المتصفح ممكن تكون بقالها ساعة والرصيد اتغيّر بعدها.
+   *
+   * والتحذير تحذيري مش مانع: بيوقف أول مرة، والمستخدم يوافق ويكمّل،
+   * والموافقة بتتسجل بأرقامها على الحركة.
+   */
+  let capOverride: Record<string, number> | null = null;
+
+  if (type === "cash_out") {
+    const settings = await loadSettings(supabase);
+    const [components, balances] = await Promise.all([
+      loadAllComponents(supabase),
+      loadBalances(supabase),
+    ]);
+
+    const check = checkAdvanceCap({
+      requested: magnitude,
+      currentBalance: balances.get(employeeId) ?? 0n,
+      referenceSalary: referenceSalary(
+        components.get(employeeId) ?? [],
+        settingBig(settings, "standard_working_days"),
+      ),
+      capPercent: settingBig(settings, "advance_cap_percent"),
+    });
+
+    if (check.exceedsCap) {
+      if (String(fd.get("confirm_cap")) !== "yes") {
+        return {
+          capWarning: {
+            requested: check.requested.toString(),
+            cappedPortion: check.cappedPortion.toString(),
+            cap: check.cap.toString(),
+            fromOwnBalance: check.fromOwnBalance.toString(),
+            capPercent: settingBig(settings, "advance_cap_percent").toString(),
+          },
+        };
+      }
+
+      capOverride = {
+        requested: Number(check.requested),
+        capped_portion: Number(check.cappedPortion),
+        cap: Number(check.cap),
+        from_own_balance: Number(check.fromOwnBalance),
+        cap_percent: Number(settingBig(settings, "advance_cap_percent")),
+      };
+    }
+  }
+
   const { error } = await supabase.from("ledger_entries").insert({
     employee_id: employeeId,
     entry_type: type,
     amount: Number(amount),
     entry_date: entryDate,
     description,
+    cap_override: capOverride,
     recorded_by: user.email ?? "",
   });
 
@@ -61,7 +132,11 @@ export async function recordEntry(
   revalidatePath("/transactions");
   revalidatePath(`/employees/${employeeId}`);
   revalidatePath("/");
-  return { ok: "الحركة اتسجلت." };
+  return {
+    ok: capOverride
+      ? "الحركة اتسجلت — واتسجل معاها إنها عدّت السقف ومين وافق."
+      : "الحركة اتسجلت.",
+  };
 }
 
 export async function voidEntry(

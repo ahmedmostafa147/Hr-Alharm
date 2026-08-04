@@ -1,6 +1,6 @@
 import { Money } from "./money";
 import { formatDate } from "@/lib/dates";
-import { ENTRY_LABEL, type EntryType } from "@/lib/ledger";
+import { ENTRY_LABEL, type EntryType, type CapOverride } from "@/lib/ledger";
 
 export interface LedgerRow {
   id: string;
@@ -12,6 +12,11 @@ export interface LedgerRow {
   recorded_at: string;
   is_voided: boolean;
   voided_reason: string | null;
+  /**
+   * لو السلفة عدّت السقف واتوافق عليها — الأرقام وقت التسجيل.
+   * بتتعرض في الكشف عشان الموافقة تفضل مكتوبة مش محكية.
+   */
+  cap_override?: CapOverride | null;
 }
 
 /**
@@ -74,6 +79,14 @@ export function LedgerTable({
                 {row.is_voided && (
                   <span className="text-[12px] neg block">
                     ملغية — {row.voided_reason}
+                  </span>
+                )}
+                {row.cap_override && (
+                  <span className="text-[12px] text-gold block">
+                    عدّت سقف السلفة (
+                    <Money value={BigInt(row.cap_override.capped_portion)} />{" "}
+                    والسقف <Money value={BigInt(row.cap_override.cap)} />) —
+                    واتوافق عليها
                   </span>
                 )}
               </td>

@@ -36,6 +36,7 @@ export function VoidBatchButton({
         name="reason"
         required
         autoFocus
+        aria-label="سبب إلغاء دفعة المكافآت"
         placeholder="سبب الإلغاء (إجباري)"
         className="field !py-1 text-[13px]"
       />

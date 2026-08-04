@@ -206,14 +206,25 @@ export function TransactionForm({
                   {formatEGP(capCheck.cap)}
                 </span>
               </p>
+              {/*
+                الخانة بتبعت قيمتها للسيرفر (name + value) — قبل كده
+                كانت state في المتصفح بس، فالموافقة كانت بتضيع مع
+                الصفحة ومفيش أثر إن حد وافق.
+              */}
               <label className="flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"
+                  name="confirm_cap"
+                  value="yes"
                   checked={acknowledged}
                   onChange={(e) => setAcknowledged(e.target.checked)}
                 />
-                عارف وعايز أكمّل
+                عارف وعايز أكمّل — وسجّل إني وافقت
               </label>
+              <p className="text-[12px] text-muted mt-1">
+                الموافقة بتتسجل على الحركة نفسها بأرقامها، وبتظهر في كشف
+                حساب العامل.
+              </p>
             </>
           ) : (
             capCheck.cappedPortion > 0n && (
@@ -224,6 +235,31 @@ export function TransactionForm({
               </p>
             )
           )}
+        </div>
+      )}
+
+      {/*
+        تحذير السيرفر: بيظهر لو الأرقام اللي في المتصفح كانت قديمة
+        والرصيد اتغيّر. أرقامه هي المعتمدة لأنها اتحسبت من الداتابيز.
+      */}
+      {state.capWarning && (
+        <div role="alert" className="card p-3 text-[13px] border-negative">
+          <p className="neg font-semibold mb-1">
+            السلفة دي عدّت السقف — راجع الأرقام دي
+          </p>
+          <p className="mb-2">
+            الجزء اللي هيبقى سلفة فعلية:{" "}
+            <span className="num neg font-medium">
+              {formatEGP(BigInt(state.capWarning.cappedPortion))}
+            </span>{" "}
+            — والسقف ({state.capWarning.capPercent}%):{" "}
+            <span className="num font-medium">
+              {formatEGP(BigInt(state.capWarning.cap))}
+            </span>
+          </p>
+          <p className="text-muted">
+            علّم «عارف وعايز أكمّل» فوق وابعت تاني.
+          </p>
         </div>
       )}
 

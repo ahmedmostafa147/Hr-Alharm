@@ -28,6 +28,7 @@ export function VoidButton({ entryId }: { entryId: string }) {
       <input type="hidden" name="id" value={entryId} />
       <input
         name="reason"
+        aria-label="سبب إلغاء الحركة"
         required
         autoFocus
         placeholder="سبب الإلغاء (إجباري)"

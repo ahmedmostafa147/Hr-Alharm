@@ -115,6 +115,7 @@ export function SettlementForm({
                 <div className="flex-1 min-w-40">
                   <input
                     name={`item_label_${i}`}
+              aria-label={`بيان البند ${i + 1}`}
                     value={it.label}
                     onChange={(e) => update(i, { label: e.target.value })}
                     placeholder="وصف البند"
@@ -123,6 +124,7 @@ export function SettlementForm({
                 </div>
                 <select
                   name={`item_sign_${i}`}
+              aria-label={`اتجاه البند ${i + 1}`}
                   value={it.sign}
                   onChange={(e) =>
                     update(i, { sign: e.target.value as "+" | "-" })
@@ -134,6 +136,7 @@ export function SettlementForm({
                 </select>
                 <input
                   name={`item_amount_${i}`}
+              aria-label={`مبلغ البند ${i + 1}`}
                   value={it.amount}
                   onChange={(e) => update(i, { amount: e.target.value })}
                   inputMode="decimal"

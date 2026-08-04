@@ -164,6 +164,43 @@ export function checkAdvanceCap(params: {
   };
 }
 
+/**
+ * موافقة تجاوز السقف زي ما هي متسجلة على الحركة.
+ * كل الأرقام بالقرش وقت التسجيل — snapshot مش بيتحسب تاني.
+ */
+export interface CapOverride {
+  requested: number;
+  capped_portion: number;
+  cap: number;
+  from_own_balance: number;
+  cap_percent: number;
+}
+
+/**
+ * العمود jsonb فممكن يكون فيه أي شكل — صف قديم، أو حاجة اتكتبت
+ * بالإيد من الـSQL editor. بنتأكد من الشكل هنا مرة واحدة بدل ما
+ * كل شاشة تفترض إنه سليم وتقع لما ما يكونش.
+ */
+export function parseCapOverride(value: unknown): CapOverride | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const keys = [
+    "requested",
+    "capped_portion",
+    "cap",
+    "from_own_balance",
+    "cap_percent",
+  ] as const;
+  if (!keys.every((k) => typeof v[k] === "number")) return null;
+  return {
+    requested: v.requested as number,
+    capped_portion: v.capped_portion as number,
+    cap: v.cap as number,
+    from_own_balance: v.from_own_balance as number,
+    cap_percent: v.cap_percent as number,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // الحضور بالساعات
 // ---------------------------------------------------------------------------

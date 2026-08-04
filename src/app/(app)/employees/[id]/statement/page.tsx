@@ -7,6 +7,7 @@ import { PrintButton } from "@/components/print-button";
 import { PrintHeader } from "@/components/print-header";
 import { SignatureBlock } from "@/components/signature-block";
 import { toBigInt } from "@/lib/money";
+import { parseCapOverride } from "@/lib/ledger";
 import { loadSettings } from "@/lib/settings";
 import { formatDate, todayISO } from "@/lib/dates";
 import { docRef } from "@/lib/doc-ref";
@@ -37,7 +38,7 @@ export default async function StatementPage(props: {
     supabase
       .from("ledger_entries")
       .select(
-        "id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason",
+        "id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, cap_override",
       )
       .eq("employee_id", id)
       .lte("entry_date", toDate)
@@ -50,6 +51,7 @@ export default async function StatementPage(props: {
   const entries = (allEntries ?? []).map((e) => ({
     ...e,
     amount: toBigInt(e.amount),
+    cap_override: parseCapOverride(e.cap_override),
   }));
 
   // الحركات قبل بداية الفترة بتتجمّع في «رصيد ما قبل الفترة» عشان

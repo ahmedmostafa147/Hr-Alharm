@@ -14,7 +14,7 @@ import {
   loadBalance,
 } from "@/lib/employees";
 import { loadSettings, settingBig } from "@/lib/settings";
-import { referenceSalary } from "@/lib/ledger";
+import { referenceSalary, parseCapOverride } from "@/lib/ledger";
 import { formatEGP, percentOf, toBigInt } from "@/lib/money";
 import { formatDate } from "@/lib/dates";
 
@@ -48,7 +48,7 @@ export default async function EmployeePage(props: {
       supabase
         .from("ledger_entries")
         .select(
-          "id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason",
+          "id, entry_type, amount, entry_date, description, recorded_by, recorded_at, is_voided, voided_reason, cap_override",
         )
         .eq("employee_id", id)
         .order("entry_date", { ascending: false })
@@ -68,7 +68,11 @@ export default async function EmployeePage(props: {
   // آخر 15 حركة معروضة تنازلي — بنعكسها عشان الرصيد الجاري يتراكم صح،
   // من غير رصيد افتتاحي لأن دي مش الحركات من الأول
   const recent: LedgerRow[] = (entries ?? [])
-    .map((e) => ({ ...e, amount: toBigInt(e.amount) }))
+    .map((e) => ({
+      ...e,
+      amount: toBigInt(e.amount),
+      cap_override: parseCapOverride(e.cap_override),
+    }))
     .reverse();
 
   return (

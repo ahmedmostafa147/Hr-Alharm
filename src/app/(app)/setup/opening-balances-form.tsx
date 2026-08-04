@@ -97,6 +97,7 @@ export function OpeningBalancesForm({
                   <td>
                     <input
                       name={`held_${e.id}`}
+                      aria-label={`مستحق لـ${e.name}`}
                       value={held[e.id] ?? ""}
                       onChange={(ev) =>
                         setHeld((s) => ({ ...s, [e.id]: ev.target.value }))
@@ -112,6 +113,7 @@ export function OpeningBalancesForm({
                   <td>
                     <input
                       name={`owed_${e.id}`}
+                      aria-label={`سلفة على ${e.name}`}
                       value={owed[e.id] ?? ""}
                       onChange={(ev) =>
                         setOwed((s) => ({ ...s, [e.id]: ev.target.value }))

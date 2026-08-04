@@ -153,6 +153,7 @@ export function BonusBatchForm({
                   <td>
                     <input
                       name={`amount_${e.id}`}
+                      aria-label={`مكافأة ${e.name}`}
                       value={amounts[e.id] ?? ""}
                       onChange={(ev) =>
                         setAmounts((a) => ({ ...a, [e.id]: ev.target.value }))

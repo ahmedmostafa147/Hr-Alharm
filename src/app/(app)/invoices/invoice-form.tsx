@@ -200,11 +200,12 @@ export function InvoiceForm({
             </tr>
           </thead>
           <tbody>
-            {lines.map((l) => (
+            {lines.map((l, i) => (
               <tr key={l.key}>
                 <td>
                   <select
                     name={`item_${l.key}`}
+                    aria-label={`الصنف — سطر ${i + 1}`}
                     value={l.itemId}
                     onChange={(e) => set(l.key, { itemId: e.target.value })}
                     className="field !py-1"
@@ -224,6 +225,7 @@ export function InvoiceForm({
                 <td>
                   <input
                     name={`desc_${l.key}`}
+                    aria-label={`البيان — سطر ${i + 1}`}
                     value={l.desc}
                     onChange={(e) => set(l.key, { desc: e.target.value })}
                     placeholder="صيدلية العزبي"
@@ -233,6 +235,7 @@ export function InvoiceForm({
                 <td>
                   <input
                     name={`size_${l.key}`}
+                    aria-label={`المقاس — سطر ${i + 1}`}
                     value={l.size}
                     onChange={(e) => set(l.key, { size: e.target.value })}
                     className="field !py-1"
@@ -241,6 +244,7 @@ export function InvoiceForm({
                 <td>
                   <input
                     name={`qty_${l.key}`}
+                    aria-label={`الكمية بالكيلو — سطر ${i + 1}`}
                     value={l.qty}
                     onChange={(e) => set(l.key, { qty: e.target.value })}
                     inputMode="decimal"
@@ -251,6 +255,7 @@ export function InvoiceForm({
                 <td>
                   <input
                     name={`price_${l.key}`}
+                    aria-label={`سعر الكيلو — سطر ${i + 1}`}
                     value={l.price}
                     onChange={(e) => set(l.key, { price: e.target.value })}
                     inputMode="decimal"
