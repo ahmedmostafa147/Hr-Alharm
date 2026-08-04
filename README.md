@@ -263,16 +263,20 @@ npm test        # اختبارات منطق الحساب
 
 ## الرفع على Vercel
 
-المشروع جاهز للرفع من غير أي إعداد — قيم Supabase العامة موجودة في
-`.env.production` (شوف التعليق جوّاه: الـ publishable key مصمّم إنه يبان في
-المتصفح، والحماية من الـ RLS مش من إخفاء المفتاح).
+**منشور ومربوط بالريبو:** <https://hr-alharm.vercel.app>
 
-1. [vercel.com/new](https://vercel.com/new) → **Import** ريبو `Hr-Alharm`
-2. اختار فرع `claude/project-vercel-deployment-dh0o2y`
-3. **Deploy** — Vercel هيتعرّف على Next.js لوحده
+كل push على فرع `claude/project-vercel-deployment-dh0o2y` بينشر لوحده —
+مفيش خطوة يدوية. ومفيش إعداد مطلوب لأن قيم Supabase العامة في
+`.env.production` (شوف التعليق جوّاه: الـ publishable key مصمّم إنه يبان
+في المتصفح، والحماية من الـ RLS مش من إخفاء المفتاح).
 
-بعد أول رفع، ضيف الدومين في Supabase:
-**Authentication → URL Configuration → Redirect URLs** → `https://<your-app>.vercel.app/**`
+**حماية Vercel مقفولة عن قصد** (مفيش Password ولا SSO ولا Trusted IPs) —
+لو اتفتحت، المتصفح مش هيقدر يجيب ملف التعريف وعامل الخدمة، والتثبيت
+مايشتغلش. الحماية الحقيقية من تسجيل الدخول والـ RLS.
+
+لو اتعمل مشروع من الصفر، ضيف الدومين في Supabase:
+**Authentication → URL Configuration → Redirect URLs** →
+`https://<your-app>.vercel.app/**`
 
 ---
 
