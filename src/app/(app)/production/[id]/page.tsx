@@ -6,7 +6,12 @@ import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
 import { ViewerNote } from "@/components/viewer-note";
 import { loadSettings } from "@/lib/settings";
-import { formatDate, todayISO } from "@/lib/dates";
+import { formatDate, todayISO, monthRange } from "@/lib/dates";
+import {
+  overheadPerKg,
+  overheadForOrder,
+  fullOrderCost,
+} from "@/lib/overhead";
 import { IssueForm } from "./issue-form";
 import { RunForm } from "./run-form";
 import { CloseButtons } from "./close-buttons";
@@ -138,6 +143,30 @@ export default async function WorkOrderPage(props: {
   const maxWaste = Number(settings.max_waste_percent ?? "7");
   const wastePercent = issuedKg > 0 ? (totalWaste * 100) / issuedKg : 0;
 
+  // نصيب الأمر من مصاريف الشهر اللي اتعمل فيه — بيتحسب على كيلوهات
+  // نفس الشهر عشان القسمة تبقى على نفس الفترة اللي المصاريف بتاعتها
+  const orderMonth = monthRange(
+    Number(order.order_date.slice(0, 4)),
+    Number(order.order_date.slice(5, 7)),
+  );
+  const monthCut =
+    orThrow(
+      await supabase
+        .from("work_order_runs")
+        .select("output_kg")
+        .eq("stage", "cut")
+        .gte("run_date", orderMonth.start)
+        .lte("run_date", orderMonth.end),
+      "تشغيلات الشهر",
+    ) ?? [];
+
+  const overhead = overheadPerKg(
+    toBigInt(settings.monthly_overhead ?? "0"),
+    monthCut.reduce((s, r) => s + Number(r.output_kg ?? 0), 0),
+  );
+  const overheadShare = overheadForOrder(overhead.perKg, finished);
+  const fullCost = fullOrderCost(materialCost, overheadShare);
+
   // المصنعية: الأمر ده شغل بمقابل، والمقابل = التام × سعر الكيلو.
   // بيتحاسب في فاتورة عادية، والفاتورة بتترابط بالأمر عشان مايتحاسبش
   // مرتين.
@@ -241,6 +270,66 @@ export default async function WorkOrderPage(props: {
           )}
         </dl>
       </section>
+
+      {/*
+        التكلفة الكاملة = خامات + نصيب الأمر من مصاريف الشهر. الحساب
+        مكتوب بالأرقام عشان اللي بيبص عليه يعرف الرقم جه منين ويقدر
+        يقول «ده مش مظبوط» بدل ما يصدّقه على عماه.
+      */}
+      {finished > 0 && (
+        <section className="card p-4 grid gap-2">
+          <h2 className="text-[14px] font-semibold">التكلفة الكاملة</h2>
+
+          {overhead.reason === "ok" ? (
+            <>
+              <div className="grid gap-1 text-[14px]">
+                <div className="flex justify-between gap-3 max-w-md">
+                  <span className="text-muted">خامات اتصرفت</span>
+                  <Money value={materialCost} />
+                </div>
+                <div className="flex justify-between gap-3 max-w-md">
+                  <span className="text-muted">
+                    نصيبه من مصاريف الشهر ({finished} كيلو ×{" "}
+                    <Money value={overhead.perKg!} />)
+                  </span>
+                  <Money value={overheadShare!} />
+                </div>
+                <div className="flex justify-between gap-3 max-w-md border-t border-line pt-1 font-semibold">
+                  <span>الإجمالي</span>
+                  <Money value={fullCost!} />
+                </div>
+                <div className="flex justify-between gap-3 max-w-md">
+                  <span className="text-muted">تكلفة كيلو التام</span>
+                  <Money
+                    value={BigInt(Math.round(Number(fullCost!) / finished))}
+                  />
+                </div>
+              </div>
+              <p className="text-[12px] text-muted leading-relaxed">
+                نصيب المصاريف رقم تقديري: مصاريف الشهر مقسومة على كل
+                الكيلوهات اللي طلعت تام فيه. مش قياس فعلي لكهربا الأمر ده.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-between gap-3 max-w-md text-[14px]">
+                <span className="text-muted">خامات اتصرفت</span>
+                <Money value={materialCost} />
+              </div>
+              <p className="text-[13px] text-muted leading-relaxed">
+                {overhead.reason === "no_overhead"
+                  ? "ده الخامات بس — المرتبات والكهربا والإيجار مش داخلين. حط مصاريف الشهر في الإعدادات عشان تشوف التكلفة الكاملة."
+                  : "لسه مفيش تام طلع في الشهر ده، فمفيش كيلوهات المصاريف تتوزّع عليها."}
+              </p>
+              {overhead.reason === "no_overhead" && (
+                <BtnLink href="/settings" className="w-fit text-[13px]">
+                  حط مصاريف الشهر
+                </BtnLink>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       {isTolling && (
         <section className="card p-4 grid gap-2">

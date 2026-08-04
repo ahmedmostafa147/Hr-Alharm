@@ -101,7 +101,8 @@ export function OpeningBalancesForm({
                       onChange={(ev) =>
                         setHeld((s) => ({ ...s, [e.id]: ev.target.value }))
                       }
-                      disabled={e.hasOpening || reviewing}
+                      disabled={e.hasOpening}
+                      readOnly={reviewing}
                       inputMode="decimal"
                       placeholder="0.00"
                       className="field num !py-1"
@@ -115,7 +116,8 @@ export function OpeningBalancesForm({
                       onChange={(ev) =>
                         setOwed((s) => ({ ...s, [e.id]: ev.target.value }))
                       }
-                      disabled={e.hasOpening || reviewing}
+                      disabled={e.hasOpening}
+                      readOnly={reviewing}
                       inputMode="decimal"
                       placeholder="0.00"
                       className="field num !py-1"
@@ -136,7 +138,13 @@ export function OpeningBalancesForm({
         </table>
       </div>
 
-      {/* المراجعة الإجبارية قبل الحفظ */}
+      {/*
+        المراجعة الإجبارية قبل الحفظ.
+
+        وقت المراجعة الخانات بتبقى readOnly مش disabled — الخانة الـ
+        disabled مابتتبعتش مع الفورم أصلاً، فالسيرفر كان بيستلم التاريخ
+        بس ويرد «مفيش أي رصيد متسجل» والأرقام قدام الواحد على الشاشة.
+      */}
       {!reviewing ? (
         <div className="flex items-center gap-3 flex-wrap">
           <button

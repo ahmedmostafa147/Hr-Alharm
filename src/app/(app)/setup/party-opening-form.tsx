@@ -124,7 +124,8 @@ export function PartyOpeningForm({
                     onChange={(ev) =>
                       setDebit((s) => ({ ...s, [p.id]: ev.target.value }))
                     }
-                    disabled={p.hasOpening || reviewing}
+                    disabled={p.hasOpening}
+                      readOnly={reviewing}
                     inputMode="decimal"
                     placeholder="0"
                     className="field num !py-1"
@@ -143,7 +144,8 @@ export function PartyOpeningForm({
                     onChange={(ev) =>
                       setCredit((s) => ({ ...s, [p.id]: ev.target.value }))
                     }
-                    disabled={p.hasOpening || reviewing}
+                    disabled={p.hasOpening}
+                      readOnly={reviewing}
                     inputMode="decimal"
                     placeholder="0"
                     className="field num !py-1"

@@ -26,6 +26,10 @@ export const SETTING_DEFAULTS: Settings = {
   // والخامة والاتفاق مع العميل، فلازم محمد يقدر يغيّرهم من البرنامج.
   max_waste_percent: "7",
   delivery_tolerance_percent: "10",
+  // مصاريف الشهر اللي مش خامات: مرتبات + كهربا + إيجار وخلافه.
+  // بالقرش زي كل الفلوس. صفر = مش متحطّة، والبرنامج ساعتها مابيحسبش
+  // نصيب الكيلو أصلاً بدل ما يطلّع رقم من عدم.
+  monthly_overhead: "0",
 };
 
 export const SETTING_LABELS: Record<string, string> = {
@@ -44,6 +48,7 @@ export const SETTING_LABELS: Record<string, string> = {
   overtime_mode: "طريقة حساب الإضافي",
   overtime_fixed_rate: "سعر ساعة الإضافي الثابت",
   max_waste_percent: "الهالك المسموح (% من المصروف)",
+  monthly_overhead: "مصاريف الشهر (غير الخامات)",
   delivery_tolerance_percent: "تفاوت التسليم المتفق عليه (%)",
 };
 

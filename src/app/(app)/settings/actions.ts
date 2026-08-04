@@ -19,6 +19,7 @@ const NUMERIC_SETTINGS = new Set([
   "overtime_fixed_rate",
   "max_waste_percent",
   "delivery_tolerance_percent",
+  "monthly_overhead",
 ]);
 
 // نسب مالهاش معنى فوق ١٠٠: هالك أكتر من المصروف كله، أو تفاوت تسليم

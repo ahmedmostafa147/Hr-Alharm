@@ -10,6 +10,11 @@ import { Money } from "@/components/money";
 import { toBigInt } from "@/lib/money";
 import { docRef } from "@/lib/doc-ref";
 import { monthLabel, monthRange, formatDate } from "@/lib/dates";
+import {
+  overheadPerKg,
+  overheadForOrder,
+  fullOrderCost,
+} from "@/lib/overhead";
 import { MONTH_NAMES } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +76,26 @@ export default async function WorkOrdersReport(props: {
 
   const costOf = new Map(costs.map((c) => [c.work_order_id, c]));
 
+  // نصيب الكيلو من مصاريف الشهر. الكيلوهات هنا من كل الأوامر اللي
+  // اشتغلت في الشهر — مش أوامر الشهر ده بس — لأن المصاريف بتتدفع
+  // على اللي خرج من المصنع فعلاً في الشهر.
+  const monthRuns =
+    orThrow(
+      await supabase
+        .from("work_order_runs")
+        .select("output_kg")
+        .eq("stage", "cut")
+        .gte("run_date", start)
+        .lte("run_date", end),
+      "تشغيلات الشهر",
+    ) ?? [];
+
+  const monthKg = monthRuns.reduce((s, r) => s + Number(r.output_kg ?? 0), 0);
+  const overhead = overheadPerKg(
+    toBigInt(settings.monthly_overhead ?? "0"),
+    monthKg,
+  );
+
   const rows = orders.map((o) => {
     const c = costOf.get(o.id);
     const materialCost = toBigInt(c?.material_cost ?? 0);
@@ -89,6 +114,11 @@ export default async function WorkOrdersReport(props: {
         finished > 0
           ? BigInt(Math.round(Number(materialCost) / finished))
           : null,
+      overheadShare: overheadForOrder(overhead.perKg, finished),
+      fullCost: fullOrderCost(
+        materialCost,
+        overheadForOrder(overhead.perKg, finished),
+      ),
     };
   });
 
@@ -98,8 +128,9 @@ export default async function WorkOrdersReport(props: {
       issued: s.issued + r.issued,
       finished: s.finished + r.finished,
       waste: s.waste + r.waste,
+      overhead: s.overhead + (r.overheadShare ?? 0n),
     }),
-    { cost: 0n, issued: 0, finished: 0, waste: 0 },
+    { cost: 0n, issued: 0, finished: 0, waste: 0, overhead: 0n },
   );
 
   const years = [year - 1, year, year + 1];
@@ -109,7 +140,7 @@ export default async function WorkOrdersReport(props: {
       <ScreenIntro
         title="تكلفة أوامر التشغيل"
         what="كل أمر تشغيل في الشهر: صرف كام كيلو خامة وبكام، وطلع منه كام تام، وتكلفة الكيلو التام."
-        warning="ده تكلفة الخامات بس. المرتبات والكهرباء والإيجار مش داخلين، يعني الرقم ده مش تكلفة الإنتاج الحقيقية وماينفعش تسعّر بيه من غير ما تزوّد عليه مصاريفك."
+        warning="نصيب المصاريف رقم تقديري مبني على قسمة بسيطة — مش قياس فعلي. اقرا السطر اللي تحت وشوف الأرقام جاية منين قبل ما تبني عليها تسعيرة."
       />
 
       <div className="no-print flex items-center justify-between gap-2 flex-wrap">
@@ -164,6 +195,52 @@ export default async function WorkOrdersReport(props: {
         </button>
       </form>
 
+      {/*
+        الحساب مكتوب بالأرقام على الشاشة عشان صاحب المصنع يقدر يراجعه
+        بنفسه. لو الرقم ظهر من غير ما حد يعرف جه منين، محدش هيصدّقه
+        ومحدش هيقدر يصلّحه.
+      */}
+      <section className="card p-4 grid gap-2">
+        <h2 className="text-[14px] font-semibold">
+          نصيب الكيلو من مصاريف الشهر
+        </h2>
+
+        {overhead.reason === "no_overhead" ? (
+          <>
+            <p className="text-[13px] text-muted">
+              مصاريف الشهر مش متحطّة، فالجدول بيوري تكلفة الخامات بس.
+              التكلفة دي <strong>مش التكلفة الحقيقية</strong> — المرتبات
+              والكهربا والإيجار مش داخلين فيها.
+            </p>
+            <BtnLink href="/settings" className="w-fit text-[13px]">
+              حط مصاريف الشهر
+            </BtnLink>
+          </>
+        ) : overhead.reason === "no_production" ? (
+          <p className="text-[13px] text-muted">
+            مفيش تام طلع في {monthLabel(year, month)}، فمفيش كيلوهات
+            المصاريف تتوزّع عليها.
+          </p>
+        ) : (
+          <>
+            <p className="text-[14px] leading-relaxed">
+              مصاريف الشهر <Money value={overhead.monthlyOverhead} /> ÷{" "}
+              <span className="num">{kg(overhead.monthlyKg)}</span> كيلو تام ={" "}
+              <strong>
+                <Money value={overhead.perKg!} />
+              </strong>{" "}
+              على كل كيلو.
+            </p>
+            <p className="text-[13px] text-muted leading-relaxed">
+              كل أمر بياخد نصيبه بقد اللي طلع منه تام. القسمة دي تقريبية عن
+              قصد: كل كيلو بيتحمّل نفس النصيب سواء طلع من ماكينة بتاكل كهربا
+              كتير ولا قليل. لو الرقم ده باين غلط، غيّر مصاريف الشهر من
+              الإعدادات وشوف الفرق.
+            </p>
+          </>
+        )}
+      </section>
+
       <PrintHeader
         title={`تكلفة أوامر التشغيل — ${monthLabel(year, month)}`}
         settings={settings}
@@ -188,6 +265,8 @@ export default async function WorkOrdersReport(props: {
                   <th className="w-28">تكلفة الخامات</th>
                   <th className="w-24">تام</th>
                   <th className="w-24">هالك</th>
+                  <th className="w-28">نصيبه من المصاريف</th>
+                  <th className="w-28">التكلفة الكاملة</th>
                   <th className="w-28">تكلفة كيلو التام</th>
                 </tr>
               </thead>
@@ -221,6 +300,20 @@ export default async function WorkOrdersReport(props: {
                     <td className="num">{kg(r.finished)}</td>
                     <td className="num">{kg(r.waste)}</td>
                     <td className="money">
+                      {r.overheadShare === null ? (
+                        <span className="text-muted">—</span>
+                      ) : (
+                        <Money value={r.overheadShare} />
+                      )}
+                    </td>
+                    <td className="money font-semibold">
+                      {r.fullCost === null ? (
+                        <span className="text-muted">—</span>
+                      ) : (
+                        <Money value={r.fullCost} />
+                      )}
+                    </td>
+                    <td className="money">
                       {r.perKg === null ? (
                         <span className="text-muted">—</span>
                       ) : (
@@ -239,6 +332,20 @@ export default async function WorkOrdersReport(props: {
                   </td>
                   <td className="num">{kg(totals.finished)}</td>
                   <td className="num">{kg(totals.waste)}</td>
+                  <td className="money">
+                    {overhead.perKg === null ? (
+                      <span className="text-muted">—</span>
+                    ) : (
+                      <Money value={totals.overhead} />
+                    )}
+                  </td>
+                  <td className="money font-semibold">
+                    {overhead.perKg === null ? (
+                      <span className="text-muted">—</span>
+                    ) : (
+                      <Money value={totals.cost + totals.overhead} />
+                    )}
+                  </td>
                   <td className="money">
                     {totals.finished > 0 ? (
                       <Money

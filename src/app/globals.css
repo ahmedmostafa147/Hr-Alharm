@@ -384,3 +384,13 @@ summary::-webkit-details-marker {
 summary::marker {
   content: "";
 }
+
+/*
+ * الخانة وقت المراجعة: مقفولة للتعديل بس لسه بتتبعت مع الفورم.
+ * لازم تبان مقفولة عشان الواحد يعرف إنه في وضع مراجعة.
+ */
+.field[readonly] {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
+}
