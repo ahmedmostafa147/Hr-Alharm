@@ -60,7 +60,11 @@ export const config = {
   matcher: [
     /*
      * كل المسارات ما عدا الملفات الثابتة والصور.
+     *
+     * وملفات الـPWA كمان: المتصفح بيجيب `manifest.webmanifest` و
+     * `sw.js` من غير جلسة، ولو اترد عليهم تحويل لصفحة الدخول،
+     * «تثبيت التطبيق» مابيظهرش أصلاً وعامل الخدمة مابيتسجّلش.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

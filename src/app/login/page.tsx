@@ -17,6 +17,10 @@ export default async function LoginPage(props: {
             width={794}
             height={764}
             priority
+            // الصورة بتتعرض ١٤٥px بس والملف الأصلي ٧٩٤px. من غير
+            // `sizes` المتصفح بيجيب مقاس أكبر بكتير من اللي محتاجه،
+            // وهي أول حاجة بتترسم في الشاشة فبتأخّر الفتح.
+            sizes="145px"
             className="w-[145px] h-auto"
           />
         </div>

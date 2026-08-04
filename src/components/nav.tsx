@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { signOut } from "@/app/login/actions";
 import { LinkHint } from "./link-hint";
 import { VersionLink } from "./version-link";
+import { InstallButton } from "./pwa";
 import {
   AttendanceIcon,
   BonusIcon,
@@ -209,6 +210,7 @@ export function Nav({
         </nav>
 
         <div className="border-t border-line p-3 shrink-0">
+          <InstallButton className="mb-2 w-full" />
           <div className="mb-2">
             <VersionLink compact />
           </div>
@@ -283,7 +285,8 @@ export function Nav({
                 </Link>
               ))}
             </nav>
-            <div className="px-3 pb-2 pt-1 border-t border-line mt-1">
+            <div className="px-3 pb-2 pt-2 border-t border-line mt-1 grid gap-2">
+              <InstallButton />
               <VersionLink compact />
             </div>
           </div>
