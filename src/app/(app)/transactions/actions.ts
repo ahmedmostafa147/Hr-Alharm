@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { orThrow } from "@/lib/db";
 import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 import { signedAmount, type EntryType } from "@/lib/ledger";
@@ -143,16 +144,20 @@ export async function createRepaymentPlan(
 
 export async function cancelRepaymentPlan(fd: FormData) {
   const { supabase, isEditor } = await requireUser();
-  if (!isEditor) {
-    return;
-  }
+  if (!isEditor) throw new Error(VIEWER_BLOCKED);
+
   const id = String(fd.get("id") ?? "");
   if (!id) return;
 
-  await supabase
-    .from("repayment_plans")
-    .update({ status: "cancelled" })
-    .eq("id", id);
+  // بيترمي لو وقع — السكوت هنا معناه إن الخطة تفضل شغالة والواحد
+  // فاكر إنه لغاها
+  orThrow(
+    await supabase
+      .from("repayment_plans")
+      .update({ status: "cancelled" })
+      .eq("id", id),
+    "إلغاء خطة التقسيط",
+  );
 
   revalidatePath("/transactions");
 }

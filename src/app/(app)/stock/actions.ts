@@ -111,48 +111,43 @@ export async function saveCounts(
   const takeId = String(fd.get("stocktake_id") ?? "");
   if (!takeId) return { error: "الجرد غير محدد" };
 
-  const { data: take, error: takeErr } = await supabase
-    .from("stocktakes")
-    .select("id, status")
-    .eq("id", takeId)
-    .maybeSingle();
-
-  if (takeErr) return { error: `ماقدرش يقرا الجرد: ${takeErr.message}` };
-  if (!take) return { error: "الجرد مش موجود" };
-  if (take.status !== "draft")
-    return { error: "الجرد اترحّل خلاص — مينفعش يتعدّل" };
-
   const ids = new Set<string>();
   for (const [key] of fd.entries()) {
     const m = /^counted_(.+)$/.exec(key);
     if (m) ids.add(m[1]);
   }
 
-  let saved = 0;
+  const lines: { id: string; counted: string; note: string }[] = [];
   for (const id of ids) {
     const raw = String(fd.get(`counted_${id}`) ?? "").trim();
-    const note = String(fd.get(`note_${id}`) ?? "").trim() || null;
-
-    let counted: number | null = null;
     if (raw) {
       const parsed = parseKgSafe(raw);
       if (parsed === null) return { error: `كمية غير صالحة: ${raw}` };
       if (parsed < 0n) return { error: "العدّ مايصحش يكون بالسالب" };
-      counted = Number(parsed) / 1000;
+      lines.push({
+        id,
+        counted: String(Number(parsed) / 1000),
+        note: String(fd.get(`note_${id}`) ?? "").trim(),
+      });
+    } else {
+      // فاضي = «لسه ماتعدّش»، وده مختلف عن «عدّه صفر»
+      lines.push({ id, counted: "", note: String(fd.get(`note_${id}`) ?? "").trim() });
     }
-
-    const { error } = await supabase
-      .from("stocktake_lines")
-      .update({ counted_kg: counted, note })
-      .eq("id", id)
-      .eq("stocktake_id", takeId);
-
-    if (error) return { error: `ما اتحفظش: ${error.message}` };
-    saved++;
   }
 
+  if (lines.length === 0) return { error: "مفيش أي سطر يتحفظ" };
+
+  // نداء واحد: كل السطور بتتحدّث مع بعض أو ولا واحد فيهم. الحالة
+  // بتتفحص جوّه الدالة عشان الورقة ماتترحّلش بين الفحص والكتابة.
+  const { data: saved, error } = await supabase.rpc("save_stocktake_counts", {
+    p_stocktake_id: takeId,
+    p_lines: lines,
+  });
+
+  if (error) return { error: `ما اتحفظش: ${error.message}` };
+
   revalidatePath(`/stock/count/${takeId}`);
-  return { ok: `اتحفظ ${saved} سطر.` };
+  return { ok: `اتحفظ ${Number(saved)} سطر.` };
 }
 
 /**

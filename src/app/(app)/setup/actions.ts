@@ -106,7 +106,11 @@ export async function saveOpeningBalances(
   const { error } = await supabase.from("ledger_entries").insert(rows);
   if (error) return { error: `ماتسجلش: ${error.message}` };
 
-  await supabase.from("settings").upsert(
+  // العلامة دي بتوقّف تنبيه «الأرصدة لسه ما اتدخلتش» على الرئيسية.
+  // الأرصدة نفسها اتسجلت خلاص فوق، فلو العلامة وقعت مانرجّعش العملية
+  // — بس لازم نقول، وإلا التنبيه هيفضل ظاهر والواحد يفتكر إن الحفظ
+  // ما اشتغلش ويدخّل الأرقام تاني.
+  const { error: flagErr } = await supabase.from("settings").upsert(
     {
       key: "opening_balances_done",
       value: "true",
@@ -118,5 +122,9 @@ export async function saveOpeningBalances(
   revalidatePath("/setup");
   revalidatePath("/employees", "layout");
   revalidatePath("/");
-  return { ok: `اتسجل رصيد افتتاحي لـ${rows.length} موظف.` };
+  return {
+    ok: flagErr
+      ? `اتسجل رصيد افتتاحي لـ${rows.length} موظف — بس تنبيه «الأرصدة لسه ما اتدخلتش» ممكن يفضل ظاهر على الرئيسية (${flagErr.message}). الأرصدة اتسجلت فعلاً، ماتدخّلهاش تاني.`
+      : `اتسجل رصيد افتتاحي لـ${rows.length} موظف.`,
+  };
 }

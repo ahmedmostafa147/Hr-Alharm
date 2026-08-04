@@ -1,12 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { queueAttendance, flushPending, pendingCount } from "@/lib/offline";
 import { STATUS_LABEL } from "@/lib/ledger";
 import { formatDateTime, toISODate, fromISODate } from "@/lib/dates";
 import type { AttendanceStatus } from "@/lib/supabase/database.types";
+
+/**
+ * الاشتراك في حالة النت. لازم يكون بره الكومبوننت عشان مرجعه ما
+ * يتغيّرش كل رسمة — لو اتغيّر، React هيفضل يفك ويعيد الاشتراك.
+ */
+function subscribeToOnline(onChange: () => void) {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+}
 
 interface Employee {
   id: string;
@@ -95,8 +114,16 @@ export function AttendanceDay({
   });
 
   const [pending, setPending] = useState(0);
-  const [online, setOnline] = useState(true);
   const [syncError, setSyncError] = useState<string | null>(null);
+
+  // حالة النت بتتقرا من المتصفح مباشرة مش من state بنحدّثه بإيدنا.
+  // على السيرفر بنفترض إن في نت، وأول ما الصفحة تشتغل في المتصفح
+  // بتاخد القيمة الحقيقية من غير رسم زيادة.
+  const online = useSyncExternalStore(
+    subscribeToOnline,
+    () => navigator.onLine,
+    () => true,
+  );
 
   const refreshPending = useCallback(async () => {
     setPending(await pendingCount());
@@ -108,25 +135,23 @@ export function AttendanceDay({
     await refreshPending();
   }, [supabase, refreshPending]);
 
+  // أول ما النت يرجع، وكل نص دقيقة، بنحاول نرفع اللي متأخر
   useEffect(() => {
-    setOnline(navigator.onLine);
+    // القاعدة بتشوف نداء بيعمل setState جوه effect. هنا الـsetState
+    // بيتنفّذ بعد await على IndexedDB — يعني في microtask بعد ما
+    // الـeffect يخلص، مش رسمة متتالية. القراءة دي لازم تحصل أول ما
+    // الشاشة تفتح عشان الواحد يعرف إن في تسجيل لسه مارفعش.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshPending();
 
-    const goOnline = () => {
-      setOnline(true);
-      void sync();
-    };
-    const goOffline = () => setOnline(false);
-
+    const goOnline = () => void sync();
     window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
     const timer = setInterval(() => {
       if (navigator.onLine) void sync();
     }, 30_000);
 
     return () => {
       window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
       clearInterval(timer);
     };
   }, [sync, refreshPending]);

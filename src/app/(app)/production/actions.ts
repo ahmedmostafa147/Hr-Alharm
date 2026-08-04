@@ -17,7 +17,6 @@ export interface FormState {
   wasteWarning?: { percent: string; max: string };
 }
 
-const KG = 1000n;
 const kgToNumber = (k: bigint) => Number(k) / 1000;
 
 /**

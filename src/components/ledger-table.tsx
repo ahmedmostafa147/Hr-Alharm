@@ -29,11 +29,16 @@ export function LedgerTable({
   openingBalance?: bigint;
   showRunning?: boolean;
 }) {
-  let running = openingBalance;
-  const withRunning = rows.map((r) => {
-    if (!r.is_voided) running += r.amount;
-    return { row: r, running };
-  });
+  // reduce مش map بمتغيّر بره: المتغيّر اللي بيتغيّر أثناء الرسم
+  // بيدّي أرقام مختلفة لو React أعاد الرسم على مرتين
+  const withRunning = rows.reduce<{ row: LedgerRow; running: bigint }[]>(
+    (acc, r) => {
+      const prev = acc.length > 0 ? acc[acc.length - 1].running : openingBalance;
+      acc.push({ row: r, running: r.is_voided ? prev : prev + r.amount });
+      return acc;
+    },
+    [],
+  );
 
   if (rows.length === 0) {
     return (

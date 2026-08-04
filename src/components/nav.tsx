@@ -135,10 +135,11 @@ export function Nav({
 }) {
   const isActive = useIsActive();
   const pathname = usePathname();
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  // اقفل «المزيد» أول ما الصفحة تتغيّر
-  useEffect(() => setMoreOpen(false), [pathname]);
+  // اللوحة مربوطة بالمسار اللي اتفتحت وهو شغّال. أول ما المسار يتغيّر
+  // تبقى مقفولة لوحدها — من غير effect بيعيد الرسم بعد ما خلص.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const moreOpen = openedAt === pathname;
+  const setMoreOpen = (v: boolean) => setOpenedAt(v ? pathname : null);
 
   // امنع الصفحة ورا اللوحة إنها تتزحلق وهي مفتوحة
   useEffect(() => {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { orThrow } from "@/lib/db";
 import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { parseEGP, MoneyError } from "@/lib/money";
 
@@ -153,14 +154,18 @@ export async function saveComponents(
 
 export async function setEmployeeActive(fd: FormData) {
   const { supabase, isEditor } = await requireUser();
-  if (!isEditor) {
-    return;
-  }
+  if (!isEditor) throw new Error(VIEWER_BLOCKED);
+
   const id = String(fd.get("id") ?? "");
   const active = String(fd.get("active") ?? "") === "true";
   if (!id) return;
 
-  await supabase.from("employees").update({ is_active: active }).eq("id", id);
+  // بيترمي لو وقع بدل ما يبلع الخطأ. الأكشن ده مالوش شاشة ترجعله
+  // رسالة، فالسكوت معناه إن الواحد يدوس ومايحصلش حاجة ومايعرفش ليه.
+  orThrow(
+    await supabase.from("employees").update({ is_active: active }).eq("id", id),
+    active ? "تفعيل الموظف" : "تعطيل الموظف",
+  );
 
   revalidatePath(`/employees/${id}`);
   revalidatePath("/employees");

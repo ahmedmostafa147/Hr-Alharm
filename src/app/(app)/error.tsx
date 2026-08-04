@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 /**
  * الشاشة دي بتظهر لما تحميل بيانات يقع. الرسالة مقصود إنها تقول
@@ -36,9 +37,9 @@ export default function AppError({
           <button onClick={reset} className="btn btn-primary">
             جرّب تاني
           </button>
-          <a href="/" className="btn">
+          <Link href="/" className="btn">
             الرئيسية
-          </a>
+          </Link>
         </div>
 
         {error.digest && (

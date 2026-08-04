@@ -1760,6 +1760,10 @@ export type Database = {
         Args: { p_by: string; p_stocktake_id: string }
         Returns: number
       }
+      save_stocktake_counts: {
+        Args: { p_lines: Json; p_stocktake_id: string }
+        Returns: number
+      }
       void_bonus_batch: {
         Args: { p_batch: string; p_by: string; p_reason: string }
         Returns: number

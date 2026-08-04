@@ -63,12 +63,19 @@ export default async function CustomerStatementPage(props: {
   );
 
   // الرصيد الجاري بيتحسب سطر بسطر عشان يبان قدام العميل
-  let running = opening;
-  const withRunning = rows.map((e) => {
-    if (!e.is_voided) running += toBigInt(e.amount);
-    return { ...e, running };
-  });
-  const closing = running;
+  // reduce بدل متغيّر بيتغيّر جوه map — نفس سبب ledger-table
+  const withRunning = rows.reduce<
+    ((typeof rows)[number] & { running: bigint })[]
+  >((acc, e) => {
+    const prev = acc.length > 0 ? acc[acc.length - 1].running : opening;
+    acc.push({ ...e, running: e.is_voided ? prev : prev + toBigInt(e.amount) });
+    return acc;
+  }, []);
+
+  const closing =
+    withRunning.length > 0
+      ? withRunning[withRunning.length - 1].running
+      : opening;
 
   return (
     <div className="grid gap-4">

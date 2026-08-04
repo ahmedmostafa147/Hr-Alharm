@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { orThrow } from "@/lib/db";
 import { requireUser, VIEWER_BLOCKED } from "@/lib/supabase/server";
 import { SETTING_DEFAULTS } from "@/lib/settings";
 
@@ -111,14 +112,25 @@ export async function saveComponentType(
   }
   const accrual: "monthly" | "per_attended_day" = accrualRaw;
 
-  // الأساسي واحد بالظبط — فيه unique index بيفرض ده، فبنشيل القديم الأول
+  // الأساسي واحد بالظبط — فيه unique index بيفرض ده، فبنشيل القديم الأول.
+  //
+  // لو الخطوة دي وقعت وكمّلنا، الحفظ اللي بعدها هيصطدم بنفس الـindex
+  // ويرجّع 23505 — واللي هيتعرض ساعتها «فيه مكوّن بنفس الاسم» وهو مش
+  // السبب أصلاً. والأسوأ إن المصنع يفضل من غير مكوّن أساسي، وقيمة
+  // اليوم بتتحسب منه فالمرتبات كلها تطلع غلط.
   if (isBasic) {
     let q = supabase
       .from("salary_component_types")
       .update({ is_basic: false })
       .eq("is_basic", true);
     if (id) q = q.neq("id", id);
-    await q;
+
+    const { error: clearErr } = await q;
+    if (clearErr) {
+      return {
+        error: `ماقدرش يشيل علامة «الأساسي» من المكوّن القديم (${clearErr.message}). ماتغيّرش حاجة — جرّب تاني.`,
+      };
+    }
   }
 
   const payload = {
@@ -145,17 +157,21 @@ export async function saveComponentType(
 
 export async function toggleComponentType(fd: FormData) {
   const { supabase, isEditor } = await requireUser();
-  if (!isEditor) {
-    return;
-  }
+  if (!isEditor) throw new Error(VIEWER_BLOCKED);
+
   const id = String(fd.get("id") ?? "");
   const active = String(fd.get("active") ?? "") === "true";
   if (!id) return;
 
-  await supabase
-    .from("salary_component_types")
-    .update({ is_active: active })
-    .eq("id", id);
+  // بيترمي لو وقع — المكوّن ده داخل في حساب المرتب، فلو التعطيل
+  // فشل في صمت المرتب الجاي هيتحسب بمكوّن المفروض اتشال
+  orThrow(
+    await supabase
+      .from("salary_component_types")
+      .update({ is_active: active })
+      .eq("id", id),
+    active ? "تفعيل المكوّن" : "تعطيل المكوّن",
+  );
 
   revalidatePath("/settings/components");
   revalidatePath("/employees");
